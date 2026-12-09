@@ -1,0 +1,25 @@
+# Registro de experimentos
+
+Cada fila dice qué existe, en qué estado está y cómo comprobarlo uno mismo. Un experimento solo pasa a **Publicado** después de rondas de pruebas de ataque con veredicto GO.
+
+**Estados:** Publicado · En producción · En pruebas de ataque · Diseñado.
+
+Actualizado: 8 de diciembre de 2026.
+
+| # | Experimento | Estado | Artefacto público | Cómo verificarlo |
+|---|---|---|---|---|
+| E1 | Escáner PQC con inventario CycloneDX 1.6 (CBOM), contrastado con CNSA 2.0, BSI y ANSSI | **Publicado** v1.6.0 (7-dic-2026), tras 9 rondas de ataque | [pqc-readiness-action](https://github.com/johnInarti/pqc-readiness-action) | Correrlo en su propio CI; no sube código a ninguna parte. |
+| E2 | Vectores de prueba híbridos Ed25519 + ML-DSA-65 para el borrador IETF de delegación agéntica | **Publicado**; el Apéndice A del borrador -02 remite a ellos | [pqc-agentic-delegation-vectors](https://github.com/johnInarti/pqc-agentic-delegation-vectors) | Verificadores independientes incluidos (uno en Rust). |
+| E3 | Vectores del manifiesto de pago x402 firmado, con piso de secuencia (Ed25519 y ML-DSA-65) | **Publicado** | [x402-payto-manifest-vectors](https://github.com/johnInarti/x402-payto-manifest-vectors) | Verificadores de referencia en Node y Python. |
+| E4 | Recibos con firma triple: ML-DSA-65 + SLH-DSA-SHA2-128f + Ed25519 | **En producción** desde el 8-dic-2026; comprobado 3/3 en un pago real | Recibo de ejemplo y verificador: pendientes de publicar aquí | Pendiente: se publicará un recibo real con su verificador sin conexión. |
+| E5 | ML-DSA-87 (nivel 5) junto a ML-DSA-65, sin reemplazarlo | **En pruebas de ataque** · ronda 1: apto para quedar dormido, **no apto para activarse** | — | Ver [pruebas de ataque](../pruebas-de-ataque/README.md). |
+| E6 | Salida CycloneDX 1.7 del escáner (la 1.6 sigue idéntica byte a byte) | **En pruebas de ataque** · ronda 1: **NO-GO** | — | Ver [pruebas de ataque](../pruebas-de-ataque/README.md). |
+| E7 | Anclaje público de las llaves de firma | **Diseñado** | — | — |
+| E8 | Entrenamiento determinista: re-ejecutar y obtener el mismo hash | **Publicado**; reproducciones independientes de terceros: **0** | [fractal-learner](https://github.com/johnInarti/fractal-learner) | Re-ejecutarlo y comparar el hash de la trayectoria. |
+| E9 | Registro público de transparencia post-cuántica (A, B y C del README) | **Diseñado** | — | — |
+
+## Lo que no afirmamos
+
+- Que nuestra criptografía sea un módulo validado (CMVP). No lo es.
+- Cumplimiento CNSA 2.0. Ofrecemos ML-DSA-65 en producción; ML-DSA-87 está en pruebas.
+- Que alguien externo haya reproducido E8. Nadie lo ha hecho todavía; nuestras propias ejecuciones no cuentan.
