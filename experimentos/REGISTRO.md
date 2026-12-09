@@ -4,7 +4,7 @@ Cada fila dice qué existe, en qué estado está y cómo comprobarlo uno mismo. 
 
 **Estados:** Publicado · En producción · En pruebas de ataque · Diseñado.
 
-Actualizado: 8 de diciembre de 2026.
+Actualizado: 9 de diciembre de 2026.
 
 | # | Experimento | Estado | Artefacto público | Cómo verificarlo |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ Actualizado: 8 de diciembre de 2026.
 | E3 | Vectores del manifiesto de pago x402 firmado, con piso de secuencia (Ed25519 y ML-DSA-65) | **Publicado** | [x402-payto-manifest-vectors](https://github.com/johnInarti/x402-payto-manifest-vectors) | Verificadores de referencia en Node y Python. |
 | E4 | Recibos con firma triple: ML-DSA-65 + SLH-DSA-SHA2-128f + Ed25519 | **En producción** desde el 8-dic-2026; comprobado 3/3 en un pago real | Recibo de ejemplo y verificador: pendientes de publicar aquí | Pendiente: se publicará un recibo real con su verificador sin conexión. |
 | E5 | ML-DSA-87 (nivel 5) junto a ML-DSA-65, sin reemplazarlo | **En pruebas de ataque** · ronda 1: apto para quedar dormido, **no apto para activarse** | — | Ver [pruebas de ataque](../pruebas-de-ataque/README.md). |
-| E6 | Salida CycloneDX 1.7 del escáner (la 1.6 sigue idéntica byte a byte) | **En pruebas de ataque** · ronda 1: **NO-GO** | — | Ver [pruebas de ataque](../pruebas-de-ataque/README.md). |
+| E6 | Salida CycloneDX 1.7 del escáner (la 1.6 sigue idéntica byte a byte) | **GO en la ronda 3 de ataque** (9-dic-2026); pendiente de publicar en una versión del escáner | — | Ver [pruebas de ataque](../pruebas-de-ataque/README.md). |
 | E7 | Anclaje público de las llaves de firma | **Diseñado** | — | — |
 | E8 | Entrenamiento determinista: re-ejecutar y obtener el mismo hash | **Publicado**; reproducciones independientes de terceros: **0** | [fractal-learner](https://github.com/johnInarti/fractal-learner) | Re-ejecutarlo y comparar el hash de la trayectoria. |
 | E9 | Registro público de transparencia post-cuántica (A, B y C del README) | **Diseñado** | — | — |
