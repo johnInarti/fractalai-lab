@@ -4,6 +4,22 @@
 
 [Español](README.md)
 
+> ## Join the lab
+>
+> **We need people who will try to break our post-quantum work, and people who will reproduce it on machines we don't control.**
+>
+> **What you get**
+> - **Public credit**: your name in the round report, in the [experiment registry](experimentos/REGISTRO.md) and in [`CONTRIBUTORS.md`](CONTRIBUTORS.md), linked to your evidence. NO-GO findings get credit too.
+> - **Acknowledgments in standards work**: substantive contributors to test vectors and Internet-Drafts are named in the draft's Acknowledgments and in the vectors' README.
+> - **Real PQC experience**: ML-DSA (FIPS 204), SLH-DSA (FIPS 205), CycloneDX CBOM, IETF conformance vectors, deterministic training. Real artifacts, cited in a real IETF draft.
+>
+> **Start in 10 minutes**
+> 1. Install Rust, clone [`fractal-learner`](https://github.com/johnInarti/fractal-learner) and run the one command in its README (~3 min).
+> 2. File the "Re-execution report", **whether the hash matches or not**. Independent reproductions so far: **0**. Yours would be the first.
+> 3. Then pick a [`good first issue`](https://github.com/johnInarti/fractalai-lab/labels/good%20first%20issue). Read [`CONTRIBUTING.md`](CONTRIBUTING.md). Spanish or English welcome.
+>
+> No tokens, no payments, no bug bounty. Just credit and work that has to hold up for decades.
+
 ## How this lab works
 
 1. **Proof first.** Every experiment is published with its real status, its artifacts and a way to verify it without asking us for anything.
@@ -18,7 +34,9 @@ No tokens, no crypto-asset sales, no prices in this repository.
 |---|---|
 | [`experimentos/`](experimentos/REGISTRO.md) | Experiment registry: status, public artifact, how to verify. |
 | [`pruebas-de-ataque/`](pruebas-de-ataque/README.md) | Red-team method and round index with verdicts. |
-| [`CONTRIBUIR.md`](CONTRIBUIR.md) | How to review or attack an experiment. |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to contribute, how credit works, DCO sign-off, what we don't accept. |
+| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Code of conduct (Contributor Covenant 2.1). |
+| [`CONTRIBUTORS.md`](CONTRIBUTORS.md) | Who contributed, with evidence. |
 | [`SECURITY.md`](SECURITY.md) | Responsible disclosure. |
 
 ## Honest status, today

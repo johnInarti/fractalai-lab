@@ -4,6 +4,38 @@
 
 [English](README.en.md)
 
+> ## Join the lab
+>
+> **We need people who will try to break our post-quantum work, and people who will reproduce it on machines we don't control.**
+>
+> **What you get**
+> - **Public credit**: your name in the round report, in the [experiment registry](experimentos/REGISTRO.md) and in [`CONTRIBUTORS.md`](CONTRIBUTORS.md), linked to your evidence. NO-GO findings get credit too.
+> - **Acknowledgments in standards work**: substantive contributors to test vectors and Internet-Drafts are named in the draft's Acknowledgments and in the vectors' README.
+> - **Real PQC experience**: ML-DSA (FIPS 204), SLH-DSA (FIPS 205), CycloneDX CBOM, IETF conformance vectors, deterministic training. Real artifacts, cited in a real IETF draft.
+>
+> **Start in 10 minutes**
+> 1. Install Rust, clone [`fractal-learner`](https://github.com/johnInarti/fractal-learner) and run the one command in its README (~3 min).
+> 2. File the "Re-execution report", **whether the hash matches or not**. Independent reproductions so far: **0**. Yours would be the first.
+> 3. Then pick a [`good first issue`](https://github.com/johnInarti/fractalai-lab/labels/good%20first%20issue). Read [`CONTRIBUTING.md`](CONTRIBUTING.md). Spanish or English welcome.
+>
+> No tokens, no payments, no bug bounty. Just credit and work that has to hold up for decades.
+
+> ## Únete al laboratorio
+>
+> **Buscamos personas que intenten romper nuestro trabajo post-cuántico y personas que lo reproduzcan en máquinas que no controlamos.**
+>
+> **Qué recibe**
+> - **Crédito público**: su nombre en el informe de la ronda, en el [registro de experimentos](experimentos/REGISTRO.md) y en [`CONTRIBUTORS.md`](CONTRIBUTORS.md), enlazado a su evidencia. Los hallazgos NO-GO también cuentan.
+> - **Agradecimientos en trabajo de estándares**: quien aporte de forma sustantiva a vectores de prueba y borradores IETF aparece en los Agradecimientos del borrador y en el README de los vectores.
+> - **Experiencia PQC real**: ML-DSA (FIPS 204), SLH-DSA (FIPS 205), CBOM CycloneDX, vectores de conformidad IETF, entrenamiento determinista. Artefactos reales, citados en un borrador IETF real.
+>
+> **Empiece en 10 minutos**
+> 1. Instale Rust, clone [`fractal-learner`](https://github.com/johnInarti/fractal-learner) y corra el comando de su README (~3 min).
+> 2. Llene el «Reporte de re-ejecución», **coincida el hash o no**. Reproducciones independientes hasta hoy: **0**. La suya sería la primera.
+> 3. Después elija un [`good first issue`](https://github.com/johnInarti/fractalai-lab/labels/good%20first%20issue). Lea [`CONTRIBUTING.md`](CONTRIBUTING.md#español). Español o inglés.
+>
+> Sin tokens, sin pagos, sin recompensas. Solo crédito y trabajo que tiene que aguantar décadas.
+
 ## Cómo funciona este laboratorio
 
 1. **Primero la prueba.** Cada experimento se publica con su estado real, sus artefactos y la forma de verificarlo sin pedirnos nada.
@@ -18,7 +50,9 @@ No hay tokens, no hay venta de criptoactivos y no hay precios en este repositori
 |---|---|
 | [`experimentos/`](experimentos/REGISTRO.md) | Registro de experimentos: estado, artefacto público y cómo verificarlo. |
 | [`pruebas-de-ataque/`](pruebas-de-ataque/README.md) | Método de red team y el índice de rondas con su veredicto. |
-| [`CONTRIBUIR.md`](CONTRIBUIR.md) | Cómo revisar o atacar un experimento y cómo reportar un hallazgo. |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Cómo contribuir, cómo se da el crédito, firma DCO y qué no aceptamos (inglés y español). |
+| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Código de conducta (Contributor Covenant 2.1). |
+| [`CONTRIBUTORS.md`](CONTRIBUTORS.md) | Quién contribuyó y con qué evidencia. |
 | [`SECURITY.md`](SECURITY.md) | Divulgación responsable. |
 
 ## Estado honesto, hoy
@@ -49,7 +83,7 @@ Hoy esto es **diseño**. Se construirá en abierto, en este repositorio.
 | **Aliado** (integradores) | Uso de la metodología y de la firma de evidencia en sus proyectos. | Reparto de ingresos acordado por proyecto. |
 | **Socio fundador** | Silla en el consejo técnico y coautoría de guías. | Contribución anual acordada con cada socio, con factura. |
 
-Contacto: **helloinvestor@fractalai.net.co**, asunto «Laboratorio PQC». O abra un *issue* en este repositorio.
+Contacto: **helloinvestor@fractalai.net.co**, asunto «Laboratorio PQC». O abra un *issue* en este repositorio. Para empezar como revisor, vea «Únete al laboratorio» al inicio de esta página.
 
 ## Trabajo público relacionado
 

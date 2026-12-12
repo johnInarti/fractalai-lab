@@ -18,6 +18,18 @@ Actualizado: 10 de diciembre de 2026.
 | E8 | Entrenamiento determinista: re-ejecutar y obtener el mismo hash | **Publicado**; reproducciones independientes de terceros: **0** | [fractal-learner](https://github.com/johnInarti/fractal-learner) | Re-ejecutarlo y comparar el hash de la trayectoria. |
 | E9 | Registro público de transparencia post-cuántica (A, B y C del README) | **Diseñado** | — | — |
 
+## Crédito externo / External credit
+
+Quién, fuera de FractalAI, revisó, atacó o reprodujo cada experimento. Una reproducción cuenta coincida o no.
+Ver también [`CONTRIBUTORS.md`](../CONTRIBUTORS.md).
+
+Who, outside FractalAI, reviewed, attacked or reproduced each experiment. A reproduction counts whether it
+matched or not. See also [`CONTRIBUTORS.md`](../CONTRIBUTORS.md).
+
+| # | Persona / Person | Qué hizo / What | Resultado / Result | Evidencia / Evidence |
+|---|---|---|---|---|
+| — | Nadie todavía / Nobody yet | — | — | — |
+
 ## Lo que no afirmamos
 
 - Que nuestra criptografía sea un módulo validado (CMVP). No lo es.

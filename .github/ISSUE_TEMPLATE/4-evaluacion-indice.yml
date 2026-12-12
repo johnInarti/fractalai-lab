@@ -1,0 +1,61 @@
+name: "Index evaluation / Evaluación para el índice"
+description: "Evaluate one public project for the Global Post-Quantum Readiness Index, with evidence at a pinned commit. / Evalúe un proyecto público para el índice, con evidencia en un commit fijo."
+title: "[index] <owner/repo>: <T3 | T2 | T1 | N/A | unclassified>"
+labels: ["index"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Follow [`indice/METODO.md`](https://github.com/johnInarti/fractalai-lab/blob/main/indice/METODO.md). The question is narrow: **does this project's own source, at a pinned commit, contain NIST-standardized post-quantum algorithms in production code paths?** Never guess: if the evidence doesn't decide it, the answer is *unclassified*.
+        Siga `indice/METODO.md`. Nunca se adivina: si la evidencia no decide, el resultado es *sin clasificar*.
+        Be fair to maintainers: describe code, not people. Do not open issues on the evaluated project about this evaluation.
+        Sea justo con los mantenedores: describa código, no personas. No abra *issues* en el proyecto evaluado por esta evaluación.
+  - type: input
+    id: repo
+    attributes:
+      label: "owner/repo"
+    validations: { required: true }
+  - type: input
+    id: sha
+    attributes:
+      label: "Full 40-char commit SHA and commit date / SHA completo y fecha"
+    validations: { required: true }
+  - type: dropdown
+    id: nivel
+    attributes:
+      label: "Proposed tier / Nivel propuesto"
+      options: ["T3 PQ in production / PQ en producción", "T2 PQ present, not on the main path / PQ presente, no en ruta principal", "T1 no PQ in own code / sin PQ en código propio", "N/A no own asymmetric crypto / no aplica", "Unclassified / sin clasificar"]
+    validations: { required: true }
+  - type: dropdown
+    id: confianza
+    attributes:
+      label: "Confidence / Confianza"
+      options: ["high / alta", "medium / media"]
+    validations: { required: true }
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: "Evidence: 1–3 permalinks at that SHA, with the quoted line / Evidencia: 1–3 enlaces permanentes con la línea citada"
+      description: "https://github.com/<owner>/<repo>/blob/<sha>/<path>#L<n> plus the exact text of the line."
+    validations: { required: true }
+  - type: textarea
+    id: ruta
+    attributes:
+      label: "Is the PQ path default, stable, experimental or test-only? How do you know? / ¿El camino PQ es predeterminado, estable, experimental o solo de pruebas? ¿Cómo lo sabe?"
+    validations: { required: true }
+  - type: textarea
+    id: no-comprobado
+    attributes:
+      label: "What you could NOT verify / Lo que NO pudo comprobar"
+    validations: { required: true }
+  - type: textarea
+    id: escaner
+    attributes:
+      label: "Scanner command and summary (optional) / Comando del escáner y resumen (opcional)"
+      render: text
+  - type: dropdown
+    id: credito
+    attributes:
+      label: "Public credit? / ¿Crédito público?"
+      options: ["Yes, with my GitHub handle / Sí, con mi usuario", "No, anonymous / No, anónimo"]
+    validations: { required: true }
