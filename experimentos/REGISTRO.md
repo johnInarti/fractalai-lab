@@ -4,14 +4,14 @@ Cada fila dice qué existe, en qué estado está y cómo comprobarlo uno mismo. 
 
 **Estados:** Publicado · En producción · En pruebas de ataque · Diseñado.
 
-Actualizado: 10 de diciembre de 2026.
+Actualizado: 12 de diciembre de 2026.
 
 | # | Experimento | Estado | Artefacto público | Cómo verificarlo |
 |---|---|---|---|---|
 | E1 | Escáner PQC con inventario CycloneDX 1.6 (CBOM), contrastado con CNSA 2.0, BSI y ANSSI | **Publicado** v1.6.0 (7-dic-2026), tras 9 rondas de ataque | [pqc-readiness-action](https://github.com/johnInarti/pqc-readiness-action) | Correrlo en su propio CI; no sube código a ninguna parte. |
 | E2 | Vectores de prueba híbridos Ed25519 + ML-DSA-65 para el borrador IETF de delegación agéntica | **Publicado**; el Apéndice A del borrador -02 remite a ellos | [pqc-agentic-delegation-vectors](https://github.com/johnInarti/pqc-agentic-delegation-vectors) | Verificadores independientes incluidos (uno en Rust). |
 | E3 | Vectores del manifiesto de pago x402 firmado, con piso de secuencia (Ed25519 y ML-DSA-65) | **Publicado** | [x402-payto-manifest-vectors](https://github.com/johnInarti/x402-payto-manifest-vectors) | Verificadores de referencia en Node y Python. |
-| E4 | Recibos con firma triple: ML-DSA-65 + SLH-DSA-SHA2-128f + Ed25519 | **En producción** desde el 8-dic-2026; comprobado 3/3 en un pago real | Recibo de ejemplo y verificador: pendientes de publicar aquí | Pendiente: se publicará un recibo real con su verificador sin conexión. |
+| E4 | Recibos con firma triple: ML-DSA-65 + SLH-DSA-SHA2-128f + Ed25519 | **En producción** desde el 8-dic-2026; recibo real publicado (pago de prueba propio de 0,02 USDC en Base, 12-dic-2026) | [E4-recibo-real](E4-recibo-real/) | `npm i && npm run verificar`: verificador sin conexión, solo @noble, 11/11. Las llaves SLH-DSA y Ed25519 aún no están en el directorio firmado. |
 | E5 | ML-DSA-87 (nivel 5) junto a ML-DSA-65, sin reemplazarlo | **GO en la ronda 3 de ataque**; fusionado apagado el 10-dic-2026 (sin semilla no cambia nada); encenderlo es una decisión aparte | — | Ver [pruebas de ataque](../pruebas-de-ataque/README.md). |
 | E6 | Salida CycloneDX 1.7 del escáner (la 1.6 sigue idéntica byte a byte) | **GO en la ronda 3 de ataque** (9-dic-2026); pendiente de publicar en una versión del escáner | — | Ver [pruebas de ataque](../pruebas-de-ataque/README.md). |
 | E7 | Anclaje público de las llaves de firma | **Diseñado** | — | — |

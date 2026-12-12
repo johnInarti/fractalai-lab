@@ -34,6 +34,7 @@ No tokens, no crypto-asset sales, no prices in this repository.
 |---|---|
 | [`experimentos/`](experimentos/REGISTRO.md) | Experiment registry: status, public artifact, how to verify. |
 | [`pruebas-de-ataque/`](pruebas-de-ataque/README.md) | Red-team method and round index with verdicts. |
+| [`estandar/acr/`](estandar/acr/README.md) | Internet-Draft "Post-Quantum Verifiable Receipts for Agentic Commerce", with test vectors and verifiers (JS and Python). |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to contribute, how credit works, DCO sign-off, what we don't accept. |
 | [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Code of conduct (Contributor Covenant 2.1). |
 | [`CONTRIBUTORS.md`](CONTRIBUTORS.md) | Who contributed, with evidence. |

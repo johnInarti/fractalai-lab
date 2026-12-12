@@ -1,0 +1,3085 @@
+<!DOCTYPE html>
+<html lang="en" class="Internet-Draft">
+<head>
+<meta charset="utf-8">
+<meta content="Common,Latin" name="scripts">
+<meta content="initial-scale=1.0" name="viewport">
+<title>Post-Quantum Verifiable Receipts for Agentic Commerce: A SCITT Profile</title>
+<meta content="John Edward Romo Sanchez" name="author">
+<meta content="
+       AI agents increasingly buy, sell and pay on behalf of people and
+organizations. Existing agentic commerce protocols authorize these actions
+(mandates, delegated payment tokens, signed agent requests) and settle
+payments, but each produces evidence in its own format, signed with
+classical algorithms, and scoped to a single protocol hop. An auditor,
+merchant, payment network or regulator that later needs to establish what
+an agent did, under which authority, with which model, and with what
+outcome must reassemble evidence from several parties and trust that none
+of it will be forgeable once cryptographically relevant quantum computers
+exist. 
+       This document defines the Agentic Commerce Receipt (ACR): a small,
+deterministic CBOR claim set that binds an agent action to references to
+its authorization (for example an AP2 mandate or an x402 payment
+requirement), its inputs, the identity of the model that produced it, the
+payment evidence and the outcome, together with a per-stream sequence
+number and hash chain. An ACR is carried as one or more COSE_Sign1
+envelopes over the same payload, each signed with a different signature
+foundation (lattice-based ML-DSA-65, hash-based SLH-DSA and classical
+Ed25519 in the default suite), all of which must verify. The primary
+envelope is a valid SCITT Signed Statement, so receipts can be registered
+with a SCITT Transparency Service. Verification is offline and requires
+only the receipt and pinned issuer keys. 
+    " name="description">
+<meta content="xml2rfc 3.35.0" name="generator">
+<meta content="agentic commerce" name="keyword">
+<meta content="AI agents" name="keyword">
+<meta content="receipts" name="keyword">
+<meta content="post-quantum" name="keyword">
+<meta content="ML-DSA" name="keyword">
+<meta content="SLH-DSA" name="keyword">
+<meta content="SCITT" name="keyword">
+<meta content="COSE" name="keyword">
+<meta content="draft-romo-scitt-agentic-commerce-receipts-00" name="ietf.draft">
+<!-- Generator version information:
+  xml2rfc 3.35.0
+    Python 3.14.8
+    ConfigArgParse 1.10.2
+    google-i18n-address 3.1.1
+    intervaltree 3.2.1
+    Jinja2 3.1.6
+    lxml 6.2.1
+    natsort 8.4.0
+    platformdirs 4.14.10
+    pycountry 26.2.16
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
+-->
+<link href="draft-romo-scitt-agentic-commerce-receipts-00.xml" rel="alternate" type="application/rfc+xml">
+<link href="#copyright" rel="license">
+<style type="text/css">/*
+
+  NOTE: Changes at the bottom of this file overrides some earlier settings.
+
+  Once the style has stabilized and has been adopted as an official RFC style,
+  this can be consolidated so that style settings occur only in one place, but
+  for now the contents of this file consists first of the initial CSS work as
+  provided to the RFC Formatter (xml2rfc) work, followed by itemized and
+  commented changes found necessary during the development of the v3
+  formatters.
+
+*/
+
+/* fonts */
+@import url('https://static.ietf.org/fonts/noto-sans/import.css'); /* Sans-serif */
+@import url('https://static.ietf.org/fonts/noto-serif/import.css'); /* Serif (print) */
+@import url('https://static.ietf.org/fonts/roboto-mono/import.css'); /* Monospace */
+
+:root {
+  --font-sans: 'Noto Sans', Arial, Helvetica, sans-serif;
+  --font-serif: 'Noto Serif', 'Times', 'Times New Roman', serif;
+  --font-mono: 'Roboto Mono', Courier, 'Courier New', monospace;
+}
+
+@viewport {
+  zoom: 1.0;
+}
+@-ms-viewport {
+  width: extend-to-zoom;
+  zoom: 1.0;
+}
+/* general and mobile first */
+html {
+}
+body {
+  max-width: 90%;
+  margin: 1.5em auto;
+  color: #222;
+  background-color: #fff;
+  font-size: 14px;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  scroll-behavior: smooth;
+  overflow-wrap: break-word;
+}
+.ears {
+  display: none;
+}
+
+/* headings */
+#title, h1, h2, h3, h4, h5, h6 {
+  margin: 1em 0 0.5em;
+  font-weight: bold;
+  line-height: 1.3;
+}
+#title {
+  clear: both;
+  border-bottom: 1px solid #ddd;
+  margin: 0 0 0.5em 0;
+  padding: 1em 0 0.5em;
+}
+.author {
+  padding-bottom: 4px;
+}
+h1 {
+  font-size: 26px;
+  margin: 1em 0;
+}
+h2 {
+  font-size: 22px;
+  margin-top: -20px;  /* provide offset for in-page anchors */
+  padding-top: 33px;
+}
+h3 {
+  font-size: 18px;
+  margin-top: -36px;  /* provide offset for in-page anchors */
+  padding-top: 42px;
+}
+h4 {
+  font-size: 16px;
+  margin-top: -36px;  /* provide offset for in-page anchors */
+  padding-top: 42px;
+}
+h5, h6 {
+  font-size: 14px;
+}
+#n-copyright-notice {
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 1em;
+  margin-bottom: 1em;
+}
+/* general structure */
+p {
+  padding: 0;
+  margin: 0 0 1em 0;
+  text-align: left;
+}
+div, span {
+  position: relative;
+}
+div {
+  margin: 0;
+}
+.alignRight.art-text {
+  background-color: #f9f9f9;
+  border: 1px solid #eee;
+  border-radius: 3px;
+  padding: 1em 1em 0;
+  margin-bottom: 1.5em;
+}
+.alignRight.art-text pre {
+  padding: 0;
+}
+.alignRight {
+  margin: 1em 0;
+}
+.alignRight > *:first-child {
+  border: none;
+  margin: 0;
+  float: right;
+  clear: both;
+}
+.alignRight > *:nth-child(2) {
+  clear: both;
+  display: block;
+  border: none;
+}
+svg {
+  display: block;
+}
+@media print {
+  svg {
+    max-height: 850px;
+    max-width: 660px;
+  }
+}
+svg[font-family~="serif" i], svg [font-family~="serif" i] {
+  font-family: var(--font-serif);
+}
+svg[font-family~="sans-serif" i], svg [font-family~="sans-serif" i] {
+  font-family: var(--font-sans);
+}
+svg[font-family~="monospace" i], svg [font-family~="monospace" i] {
+  font-family: var(--font-mono);
+}
+.alignCenter.art-text {
+  background-color: #f9f9f9;
+  border: 1px solid #eee;
+  border-radius: 3px;
+  padding: 1em 1em 0;
+  margin-bottom: 1.5em;
+}
+.alignCenter.art-text pre {
+  padding: 0;
+}
+.alignCenter {
+  margin: 1em 0;
+}
+.alignCenter > *:first-child {
+  display: table;
+  border: none;
+  margin: 0 auto;
+}
+
+/* lists */
+ol, ul {
+  padding: 0;
+  margin: 0 0 1em 2em;
+}
+ol ol, ul ul, ol ul, ul ol {
+  margin-left: 1em;
+}
+li {
+  margin: 0 0 0.25em 0;
+}
+.ulCompact li {
+  margin: 0;
+}
+ul.empty, .ulEmpty {
+  list-style-type: none;
+}
+ul.empty li, .ulEmpty li {
+  margin-top: 0.5em;
+}
+ul.ulBare, li.ulBare {
+  margin-left: 0em !important;
+}
+ul.compact, .ulCompact,
+ol.compact, .olCompact {
+  line-height: 100%;
+  margin: 0 0 0 2em;
+}
+
+/* definition lists */
+dl {
+}
+dl > dt {
+  float: left;
+  margin-right: 1em;
+}
+/* 
+dl.nohang > dt {
+  float: none;
+}
+*/
+dl > dd {
+  margin-bottom: .8em;
+  min-height: 1.3em;
+}
+dl.compact > dd, .dlCompact > dd {
+  margin-bottom: 0em;
+}
+dl > dd > dl {
+  margin-top: 0.5em;
+  margin-bottom: 0em;
+}
+
+/* links */
+a {
+  text-decoration: none;
+}
+a[href] {
+  color: #22e; /* Arlen: WCAG 2019 */
+}
+a[href]:hover {
+  background-color: #f2f2f2;
+}
+figcaption a[href],
+a[href].selfRef {
+  color: #222;
+}
+/* XXX probably not this:
+a.selfRef:hover {
+  background-color: transparent;
+  cursor: default;
+} */
+
+/* Figures */
+tt, code, pre {
+  background-color: #f9f9f9;
+  font-family: var(--font-mono);
+}
+pre {
+  border: 1px solid #eee;
+  margin: 0;
+  padding: 1em;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 0;
+}
+figure blockquote {
+  margin: 0.8em 0.4em 0.4em;
+}
+figcaption {
+  font-style: italic;
+  margin: 0 0 1em 0;
+}
+@media screen {
+  pre {
+    overflow-x: auto;
+    max-width: 100%;
+    max-width: calc(100% - 22px);
+  }
+}
+
+/* aside, blockquote */
+aside, blockquote {
+  margin-left: 0;
+  padding: 1.2em 2em;
+}
+blockquote {
+  background-color: #f9f9f9;
+  color: #111; /* Arlen: WCAG 2019 */
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  margin: 1em 0;
+}
+blockquote > *:last-child {
+  margin-bottom: 0;
+}
+cite {
+  display: block;
+  text-align: right;
+  font-style: italic;
+}
+.xref {
+  overflow-wrap: normal;
+}
+
+/* tables */
+table {
+  width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  border: 1px solid #eee;
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5em 0.75em;
+}
+th {
+  text-align: left;
+  background-color: #e9e9e9;
+}
+tr:nth-child(2n+1) > td {
+  background-color: #f5f5f5;
+}
+table caption {
+  font-style: italic;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+table p {
+  /* XXX to avoid bottom margin on table row signifiers. If paragraphs should
+     be allowed within tables more generally, it would be far better to select on a class. */
+  margin: 0;
+}
+sub,
+sup {
+ white-space: nowrap;
+}
+
+/* pilcrow */
+a.pilcrow {
+  color: #666; /* Arlen: AHDJ 2019 */
+  text-decoration: none;
+  visibility: hidden;
+  user-select: none;
+  -ms-user-select: none;
+  -o-user-select:none;
+  -moz-user-select: none;
+  -khtml-user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+@media screen {
+  aside:hover > a.pilcrow,
+  p:hover > a.pilcrow,
+  blockquote:hover > a.pilcrow,
+  div:hover > a.pilcrow,
+  li:hover > a.pilcrow,
+  pre:hover > a.pilcrow {
+    visibility: visible;
+  }
+  a.pilcrow:hover {
+    background-color: transparent;
+  }
+}
+
+/* misc */
+hr {
+  border: 0;
+  border-top: 1px solid #eee;
+}
+.bcp14 {
+  font-variant: small-caps;
+}
+
+.role {
+  font-variant: all-small-caps;
+}
+
+/* info block */
+#identifiers {
+  margin: 0;
+  font-size: 0.9em;
+}
+#identifiers dt {
+  width: 3em;
+  clear: left;
+}
+#identifiers dd {
+  float: left;
+  margin-bottom: 0;
+}
+/* Fix PDF info block run off issue */
+@media print {
+  #identifiers dd {
+    max-width: 100%;
+  }
+}
+#identifiers .authors .author {
+  display: inline-block;
+  margin-right: 1.5em;
+}
+#identifiers .authors .org {
+  font-style: italic;
+}
+
+/* The prepared/rendered info at the very bottom of the page */
+.docInfo {
+  color: #666; /* Arlen: WCAG 2019 */
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 2em;
+}
+.docInfo .prepared {
+  float: left;
+}
+.docInfo .prepared {
+  float: right;
+}
+
+/* table of contents */
+#toc  {
+  padding: 0.75em 0 2em 0;
+  margin-bottom: 1em;
+}
+nav.toc ul {
+  margin: 0 0.5em 0 0;
+  padding: 0;
+  list-style: none;
+}
+nav.toc li {
+  line-height: 1.3em;
+  margin: 0.75em 0;
+  padding-left: 1.2em;
+  text-indent: -1.2em;
+}
+/* references */
+.references dt {
+  text-align: right;
+  font-weight: bold;
+  min-width: 7em;
+}
+.references dd {
+  margin-left: 8em;
+  overflow: auto;
+}
+
+.refInstance {
+  margin-bottom: 1.25em;
+}
+
+.refSubseries {
+  margin-bottom: 1.25em;
+}
+
+.references .ascii {
+  margin-bottom: 0.25em;
+}
+
+/* index */
+.index ul {
+  margin: 0 0 0 1em;
+  padding: 0;
+  list-style: none;
+}
+.index ul ul {
+  margin: 0;
+}
+.index li {
+  margin: 0;
+  text-indent: -2em;
+  padding-left: 2em;
+  padding-bottom: 5px;
+}
+.indexIndex {
+  margin: 0.5em 0 1em;
+}
+.index a {
+  font-weight: 700;
+}
+/* make the index two-column on all but the smallest screens */
+@media (min-width: 600px) {
+  .index ul {
+    -moz-column-count: 2;
+    -moz-column-gap: 20px;
+  }
+  .index ul ul {
+    -moz-column-count: 1;
+    -moz-column-gap: 0;
+  }
+}
+
+/* authors */
+address.vcard {
+  font-style: normal;
+  margin: 1em 0;
+}
+
+address.vcard .nameRole {
+  font-weight: 700;
+  margin-left: 0;
+}
+address.vcard .label {
+  font-family: var(--font-sans);
+  margin: 0.5em 0;
+}
+address.vcard .type {
+  display: none;
+}
+.alternative-contact {
+  margin: 1.5em 0 1em;
+}
+hr.addr {
+  border-top: 1px dashed;
+  margin: 0;
+  color: #ddd;
+  max-width: calc(100% - 16px);
+}
+
+/* temporary notes */
+.rfcEditorRemove::before {
+  position: absolute;
+  top: 0.2em;
+  right: 0.2em;
+  padding: 0.2em;
+  content: "The RFC Editor will remove this note";
+  color: #9e2a00; /* Arlen: WCAG 2019 */
+  background-color: #ffd; /* Arlen: WCAG 2019 */
+}
+.rfcEditorRemove {
+  position: relative;
+  padding-top: 1.8em;
+  background-color: #ffd; /* Arlen: WCAG 2019 */
+  border-radius: 3px;
+}
+.cref {
+  background-color: #ffd; /* Arlen: WCAG 2019 */
+  padding: 2px 4px;
+}
+.crefSource {
+  font-style: italic;
+}
+/* alternative layout for smaller screens */
+@media screen and (max-width: 1023px) {
+  body {
+    padding-top: 2em;
+  }
+  #title {
+    padding: 1em 0;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  h2 {
+    font-size: 20px;
+    margin-top: -18px;  /* provide offset for in-page anchors */
+    padding-top: 38px;
+  }
+  #identifiers dd {
+    max-width: 60%;
+  }
+  #toc {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    padding: 0;
+    margin: 0;
+    background-color: inherit;
+    border-bottom: 1px solid #ccc;
+  }
+  #toc h2 {
+    margin: -1px 0 0 0;
+    padding: 4px 0 4px 6px;
+    padding-right: 1em;
+    min-width: 190px;
+    font-size: 1.1em;
+    text-align: right;
+    background-color: #444;
+    color: white;
+    cursor: pointer;
+  }
+  #toc h2::before { /* css hamburger */
+    float: right;
+    position: relative;
+    width: 1em;
+    height: 1px;
+    left: -164px;
+    margin: 6px 0 0 0;
+    background: white none repeat scroll 0 0;
+    box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+    content: "";
+  }
+  #toc nav {
+    display: none;
+    padding: 0.5em 1em 1em;
+    overflow: auto;
+    height: calc(100vh - 48px);
+    border-left: 1px solid #ddd;
+  }
+}
+
+/* alternative layout for wide screens */
+@media screen and (min-width: 1024px) {
+  body {
+    max-width: 724px;
+    margin: 42px auto;
+    padding-left: 1.5em;
+    padding-right: 29em;
+  }
+  #toc {
+    position: fixed;
+    top: 42px;
+    right: 42px;
+    width: 25%;
+    margin: 0;
+    padding: 0 1em;
+    z-index: 1;
+  }
+  #toc h2 {
+    border-top: none;
+    border-bottom: 1px solid #ddd;
+    font-size: 1em;
+    font-weight: normal;
+    margin: 0;
+    padding: 0.25em 1em 1em 0;
+  }
+  #toc nav {
+    display: block;
+    height: calc(90vh - 84px);
+    bottom: 0;
+    padding: 0.5em 0 0;
+    overflow: auto;
+  }
+  img { /* future proofing */
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* pagination */
+@media print {
+  body {
+    width: 100%;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  #n-copyright-notice {
+    border-bottom: none;
+  }
+  #toc, #n-introduction {
+    page-break-before: always;
+  }
+  #toc {
+    border-top: none;
+    padding-top: 0;
+  }
+  figure, pre {
+    page-break-inside: avoid;
+  }
+  figure {
+    overflow: scroll;
+  }
+  .breakable pre {
+    break-inside: auto;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  h2+*, h3+*, h4+*, h5+*, h6+* {
+    page-break-before: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 10pt;
+  }
+  table {
+    border: 1px solid #ddd;
+  }
+  td {
+    border-top: 1px solid #ddd;
+  }
+}
+
+/* This is commented out here, as the string-set: doesn't
+   pass W3C validation currently */
+/*
+.ears thead .left {
+  string-set: ears-top-left content();
+}
+
+.ears thead .center {
+  string-set: ears-top-center content();
+}
+
+.ears thead .right {
+  string-set: ears-top-right content();
+}
+
+.ears tfoot .left {
+  string-set: ears-bottom-left content();
+}
+
+.ears tfoot .center {
+  string-set: ears-bottom-center content();
+}
+
+.ears tfoot .right {
+  string-set: ears-bottom-right content();
+}
+*/
+
+@page :first {
+  padding-top: 0;
+  @top-left {
+    content: normal;
+    border: none;
+  }
+  @top-center {
+    content: normal;
+    border: none;
+  }
+  @top-right {
+    content: normal;
+    border: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin-bottom: 45mm;
+  padding-top: 20px;
+  /* The following is commented out here, but set appropriately by in code, as
+     the content depends on the document */
+  /*
+  @top-left {
+    content: 'Internet-Draft';
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @top-left {
+    content: string(ears-top-left);
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @top-center {
+    content: string(ears-top-center);
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @top-right {
+    content: string(ears-top-right);
+    vertical-align: bottom;
+    border-bottom: solid 1px #ccc;
+  }
+  @bottom-left {
+    content: string(ears-bottom-left);
+    vertical-align: top;
+    border-top: solid 1px #ccc;
+  }
+  @bottom-center {
+    content: string(ears-bottom-center);
+    vertical-align: top;
+    border-top: solid 1px #ccc;
+  }
+  @bottom-right {
+      content: '[Page ' counter(page) ']';
+      vertical-align: top;
+      border-top: solid 1px #ccc;
+  }
+  */
+
+}
+
+/* Changes introduced to fix issues found during implementation */
+/* Make sure links are clickable even if overlapped by following H* */
+a {
+  z-index: 2;
+}
+/* Separate body from document info even without intervening H1 */
+section {
+  clear: both;
+}
+
+
+/* Top align author divs, to avoid names without organization dropping level with org names */
+.author {
+  vertical-align: top;
+}
+
+/* Leave room in document info to show Internet-Draft on one line */
+#identifiers dt {
+  width: 8em;
+}
+
+/* Don't waste quite as much whitespace between label and value in doc info */
+#identifiers dd {
+  margin-left: 1em;
+}
+
+/* Give floating toc a background color (needed when it's a div inside section */
+#toc {
+  background-color: white;
+}
+
+/* Make the collapsed ToC header render white on gray also when it's a link */
+@media screen and (max-width: 1023px) {
+  #toc h2 a,
+  #toc h2 a:link,
+  #toc h2 a:focus,
+  #toc h2 a:hover,
+  #toc a.toplink,
+  #toc a.toplink:hover {
+    color: white;
+    background-color: #444;
+    text-decoration: none;
+  }
+}
+
+/* Give the bottom of the ToC some whitespace */
+@media screen and (min-width: 1024px) {
+  #toc {
+    padding: 0 0 1em 1em;
+  }
+}
+
+/* Style section numbers with more space between number and title */
+.section-number {
+  padding-right: 0.5em;
+}
+
+/* prevent monospace from becoming overly large */
+tt, code, pre {
+  font-size: 95%;
+}
+
+/* Fix the height/width aspect for ascii art*/
+.sourcecode pre,
+.art-text pre {
+  line-height: 1.12;
+}
+
+
+/* Add styling for a link in the ToC that points to the top of the document */
+a.toplink {
+  float: right;
+  margin-right: 0.5em;
+}
+
+/* Fix the dl styling to match the RFC 7992 attributes */
+dl > dt,
+dl.dlParallel > dt {
+  float: left;
+  margin-right: 1em;
+}
+dl.dlNewline > dt {
+  float: none;
+}
+
+/* Provide styling for table cell text alignment */
+table td.text-left,
+table th.text-left {
+  text-align: left;
+}
+table td.text-center,
+table th.text-center {
+  text-align: center;
+}
+table td.text-right,
+table th.text-right {
+  text-align: right;
+}
+
+/* Make the alternative author contact information look less like just another
+   author, and group it closer with the primary author contact information */
+.alternative-contact {
+  margin: 0.5em 0 0.25em 0;
+}
+address .non-ascii {
+  margin: 0 0 0 2em;
+}
+
+/* With it being possible to set tables with alignment
+  left, center, and right, { width: 100%; } does not make sense */
+table {
+  width: auto;
+}
+
+/* Avoid reference text that sits in a block with very wide left margin,
+   because of a long floating dt label.*/
+.references dd {
+  overflow: visible;
+}
+
+/* Control caption placement */
+caption {
+  caption-side: bottom;
+}
+
+/* Limit the width of the author address vcard, so names in right-to-left
+   script don't end up on the other side of the page. */
+
+address.vcard {
+  max-width: 30em;
+  margin-right: auto;
+}
+
+/* For address alignment dependent on LTR or RTL scripts */
+address div.left {
+  text-align: left;
+}
+address div.right {
+  text-align: right;
+}
+
+/* Provide table alignment support.  We can't use the alignX classes above
+   since they do unwanted things with caption and other styling. */
+table.right {
+ margin-left: auto;
+ margin-right: 0;
+}
+table.center {
+ margin-left: auto;
+ margin-right: auto;
+}
+table.left {
+ margin-left: 0;
+ margin-right: auto;
+}
+
+/* Give the table caption label the same styling as the figcaption */
+caption a[href] {
+  color: #222;
+}
+
+@media print {
+  .toplink {
+    display: none;
+  }
+
+  /* avoid overwriting the top border line with the ToC header */
+  #toc {
+    padding-top: 1px;
+  }
+
+  /* Avoid page breaks inside dl and author address entries */
+  .vcard {
+    page-break-inside: avoid;
+  }
+
+}
+/* Tweak the bcp14 keyword presentation */
+.bcp14 {
+  font-variant: small-caps;
+  font-weight: bold;
+  font-size: 0.9em;
+}
+/* Tweak the invisible space above H* in order not to overlay links in text above */
+ h2 {
+  margin-top: -18px;  /* provide offset for in-page anchors */
+  padding-top: 31px;
+ }
+ h3 {
+  margin-top: -18px;  /* provide offset for in-page anchors */
+  padding-top: 24px;
+ }
+ h4 {
+  margin-top: -18px;  /* provide offset for in-page anchors */
+  padding-top: 24px;
+ }
+/* Float artwork pilcrow to the right */
+@media screen {
+  .artwork a.pilcrow {
+    display: block;
+    line-height: 0.7;
+    margin-top: 0.15em;
+  }
+}
+/* Make pilcrows on dd visible */
+@media screen {
+  dd:hover > a.pilcrow {
+    visibility: visible;
+  }
+}
+/* Make the placement of figcaption match that of a table's caption
+   by removing the figure's added bottom margin */
+.alignLeft.art-text,
+.alignCenter.art-text,
+.alignRight.art-text {
+   margin-bottom: 0;
+}
+.alignLeft,
+.alignCenter,
+.alignRight {
+  margin: 1em 0 0 0;
+}
+/* In print, the pilcrow won't show on hover, so prevent it from taking up space,
+   possibly even requiring a new line */
+@media print {
+  a.pilcrow {
+    display: none;
+  }
+}
+/* Styling for the external metadata */
+div#external-metadata {
+  background-color: #eee;
+  padding: 0.5em;
+  margin-bottom: 0.5em;
+  display: none;
+}
+div#internal-metadata {
+  padding: 0.5em;                       /* to match the external-metadata padding */
+}
+/* Styling for title RFC Number */
+h1#rfcnum {
+  clear: both;
+  margin: 0 0 -1em;
+  padding: 1em 0 0 0;
+}
+/* Make .olPercent look the same as <ol><li> */
+dl.olPercent > dd {
+  margin-bottom: 0.25em;
+  min-height: initial;
+}
+/* Give aside some styling to set it apart */
+aside {
+  border-left: 1px solid #ddd;
+  margin: 1em 0 1em 2em;
+  padding: 0.2em 2em;
+}
+aside > dl,
+aside > ol,
+aside > ul,
+aside > table,
+aside > p {
+  margin-bottom: 0.5em;
+}
+/* Additional page break settings */
+@media print {
+  figcaption, table caption {
+    page-break-before: avoid;
+  }
+  table {
+    page-break-inside: avoid;
+  }
+}
+/* Font size adjustments for print */
+@media print {
+  body  { font-size: 10pt;      line-height: normal; max-width: 96%; }
+  h1    { font-size: 1.72em;    padding-top: 1.5em; } /* 1*1.2*1.2*1.2 */
+  h2    { font-size: 1.44em;    padding-top: 1.5em; } /* 1*1.2*1.2 */
+  h3    { font-size: 1.2em;     padding-top: 1.5em; } /* 1*1.2 */
+  h4    { font-size: 1em;       padding-top: 1.5em; }
+  h5, h6 { font-size: 1em;      margin: initial; padding: 0.5em 0 0.3em; }
+}
+/* Sourcecode margin in print, when there's no pilcrow */
+@media print {
+  .artwork,
+  .artwork > pre,
+  .sourcecode {
+    margin-bottom: 1em;
+  }
+}
+/* Avoid narrow tables forcing too narrow table captions, which may render badly */
+table {
+  min-width: 20em;
+}
+/* ol type a */
+ol.type-a { list-style-type: lower-alpha; }
+ol.type-A { list-style-type: upper-alpha; }
+ol.type-i { list-style-type: lower-roman; }
+ol.type-I { list-style-type: upper-roman; }
+/* Apply the print table and row borders in general, on request from the RPC,
+and increase the contrast between border and odd row background slightly */
+table {
+  border: 1px solid #ddd;
+}
+td {
+  border-top: 1px solid #ddd;
+}
+tr {
+  break-inside: avoid;
+}
+tr:nth-child(2n+1) > td {
+  background-color: #f8f8f8;
+}
+/* Use style rules to govern display of the TOC. */
+@media screen and (max-width: 1023px) {
+  #toc nav { display: none; }
+  #toc.active nav { display: block; }
+}
+/* Add support for keepWithNext */
+.keepWithNext {
+  break-after: avoid-page;
+  break-after: avoid-page;
+}
+/* Add support for keepWithPrevious */
+.keepWithPrevious {
+  break-before: avoid-page;
+}
+/* Change the approach to avoiding breaks inside artwork etc. */
+figure, pre, table, .artwork, .sourcecode  {
+  break-before: auto;
+  break-after: auto;
+}
+/* Avoid breaks between <dt> and <dd> */
+dl {
+  break-before: auto;
+  break-inside: auto;
+}
+dt {
+  break-before: auto;
+  break-after: avoid-page;
+}
+dd {
+  break-before: avoid-page;
+  break-after: auto;
+  orphans: 3;
+  widows: 3
+}
+span.break, dd.break {
+  margin-bottom: 0;
+  min-height: 0;
+  break-before: auto;
+  break-inside: auto;
+  break-after: auto;
+}
+/* Undo break-before ToC */
+@media print {
+  #toc {
+    break-before: auto;
+  }
+}
+/* Text in compact lists should not get extra bottom margin space,
+   since that would makes the list not compact */
+ul.compact p, .ulCompact p,
+ol.compact p, .olCompact p {
+ margin: 0;
+}
+/* But the list as a whole needs the extra space at the end */
+section ul.compact,
+section .ulCompact,
+section ol.compact,
+section .olCompact {
+  margin-bottom: 1em;                    /* same as p not within ul.compact etc. */
+}
+/* The tt and code background above interferes with for instance table cell
+   backgrounds.  Changed to something a bit more selective. */
+tt, code {
+  background-color: transparent;
+}
+p tt, p code, li tt, li code, dt tt, dt code {
+  background-color: #f8f8f8;
+}
+/* Tweak the pre margin -- 0px doesn't come out well */
+pre {
+   margin-top: 0.5px;
+}
+/* Tweak the compact list text */
+ul.compact, .ulCompact,
+ol.compact, .olCompact,
+dl.compact, .dlCompact {
+  line-height: normal;
+}
+/* Don't add top margin for nested lists */
+li > ul, li > ol, li > dl,
+dd > ul, dd > ol, dd > dl,
+dl > dd > dl {
+  margin-top: initial;
+}
+/* Elements that should not be rendered on the same line as a <dt> */
+/* This should match the element list in writer.text.TextWriter.render_dl() */
+dd > div.artwork:first-child,
+dd > aside:first-child,
+dd > blockquote:first-child,
+dd > figure:first-child,
+dd > ol:first-child,
+dd > div.sourcecode:first-child,
+dd > table:first-child,
+dd > ul:first-child {
+  clear: left;
+}
+/* fix for weird browser behaviour when <dd/> is empty */
+dt+dd:empty::before{
+  content: "\00a0";
+}
+/* Make paragraph spacing inside <li> smaller than in body text, to fit better within the list */
+li > p {
+  margin-bottom: 0.5em
+}
+/* Don't let p margin spill out from inside list items */
+li > p:last-of-type:only-child {
+  margin-bottom: 0;
+}
+</style>
+<link href="rfc-local.css" rel="stylesheet" type="text/css">
+<script type="application/javascript">async function addMetadata(){try{const e=document.styleSheets[0].cssRules;for(let t=0;t<e.length;t++)if(/#identifiers/.exec(e[t].selectorText)){const a=e[t].cssText.replace("#identifiers","#external-updates");document.styleSheets[0].insertRule(a,document.styleSheets[0].cssRules.length)}}catch(e){console.log(e)}const e=document.getElementById("external-metadata");if(e)try{var t,a="",o=function(e){const t=document.getElementsByTagName("meta");for(let a=0;a<t.length;a++)if(t[a].getAttribute("name")===e)return t[a].getAttribute("content");return""}("rfc.number");if(o){t="https://www.rfc-editor.org/rfc/rfc"+o+".json";try{const e=await fetch(t);a=await e.json()}catch(e){t=document.URL.indexOf("html")>=0?document.URL.replace(/html$/,"json"):document.URL+".json";const o=await fetch(t);a=await o.json()}}if(!a)return;e.style.display="block";const s="",d="https://datatracker.ietf.org/doc",n="https://datatracker.ietf.org/ipr/search",c="https://www.rfc-editor.org/info",l=a.doc_id.toLowerCase(),i=a.doc_id.slice(0,3).toLowerCase(),f=a.doc_id.slice(3).replace(/^0+/,""),u={status:"Status",obsoletes:"Obsoletes",obsoleted_by:"Obsoleted By",updates:"Updates",updated_by:"Updated By",see_also:"See Also",errata_url:"Errata"};let h="<dl style='overflow:hidden' id='external-updates'>";["status","obsoletes","obsoleted_by","updates","updated_by","see_also","errata_url"].forEach(e=>{if("status"==e){a[e]=a[e].toLowerCase();var t=a[e].split(" "),o=t.length,w="",p=1;for(let e=0;e<o;e++)p<o?w=w+r(t[e])+" ":w+=r(t[e]),p++;a[e]=w}else if("obsoletes"==e||"obsoleted_by"==e||"updates"==e||"updated_by"==e){var g,m="",b=1;g=a[e].length;for(let t=0;t<g;t++)a[e][t]&&(a[e][t]=String(a[e][t]).toLowerCase(),m=b<g?m+"<a href='"+s+"/rfc/".concat(a[e][t])+"'>"+a[e][t].slice(3)+"</a>, ":m+"<a href='"+s+"/rfc/".concat(a[e][t])+"'>"+a[e][t].slice(3)+"</a>",b++);a[e]=m}else if("see_also"==e){var y,L="",C=1;y=a[e].length;for(let t=0;t<y;t++)if(a[e][t]){a[e][t]=String(a[e][t]);var _=a[e][t].slice(0,3),v=a[e][t].slice(3).replace(/^0+/,"");L=C<y?"RFC"!=_?L+"<a href='"+s+"/info/"+_.toLowerCase().concat(v.toLowerCase())+"'>"+_+" "+v+"</a>, ":L+"<a href='"+s+"/info/"+_.toLowerCase().concat(v.toLowerCase())+"'>"+v+"</a>, ":"RFC"!=_?L+"<a href='"+s+"/info/"+_.toLowerCase().concat(v.toLowerCase())+"'>"+_+" "+v+"</a>":L+"<a href='"+s+"/info/"+_.toLowerCase().concat(v.toLowerCase())+"'>"+v+"</a>",C++}a[e]=L}else if("errata_url"==e){var R="";R=a[e]?R+"<a href='"+a[e]+"'>Errata exist</a> | <a href='"+d+"/"+l+"'>Datatracker</a>| <a href='"+n+"/?"+i+"="+f+"&submit="+i+"'>IPR</a> | <a href='"+c+"/"+l+"'>Info page</a>":"<a href='"+d+"/"+l+"'>Datatracker</a> | <a href='"+n+"/?"+i+"="+f+"&submit="+i+"'>IPR</a> | <a href='"+c+"/"+l+"'>Info page</a>",a[e]=R}""!=a[e]?"Errata"==u[e]?h+=`<dt>More info:</dt><dd>${a[e]}</dd>`:h+=`<dt>${u[e]}:</dt><dd>${a[e]}</dd>`:"Errata"==u[e]&&(h+=`<dt>More info:</dt><dd>${a[e]}</dd>`)}),h+="</dl>",e.innerHTML=h}catch(e){console.log(e)}else console.log("Could not locate metadata <div> element");function r(e){return e.charAt(0).toUpperCase()+e.slice(1)}}window.removeEventListener("load",addMetadata),window.addEventListener("load",addMetadata);</script>
+</head>
+<body class="xml2rfc">
+<table class="ears">
+<thead><tr>
+<td class="left">Internet-Draft</td>
+<td class="center">PQ Agentic Commerce Receipts</td>
+<td class="right">December 2026</td>
+</tr></thead>
+<tfoot><tr>
+<td class="left">Sanchez</td>
+<td class="center">Expires 15 June 2027</td>
+<td class="right">[Page]</td>
+</tr></tfoot>
+</table>
+<div id="external-metadata" class="document-information"></div>
+<div id="internal-metadata" class="document-information">
+<dl id="identifiers">
+<dt class="label-workgroup">Workgroup:</dt>
+<dd class="workgroup">Supply Chain Integrity, Transparency, and Trust</dd>
+<dt class="label-internet-draft">Internet-Draft:</dt>
+<dd class="internet-draft">draft-romo-scitt-agentic-commerce-receipts-00</dd>
+<dt class="label-published">Published:</dt>
+<dd class="published">
+<time datetime="2026-12-12" class="published">12 December 2026</time>
+    </dd>
+<dt class="label-intended-status">Intended Status:</dt>
+<dd class="intended-status">Standards Track</dd>
+<dt class="label-expires">Expires:</dt>
+<dd class="expires"><time datetime="2027-06-15">15 June 2027</time></dd>
+<dt class="label-authors">Author:</dt>
+<dd class="authors">
+<div class="author">
+      <div class="author-name">J. E. R. Sanchez</div>
+<div class="org">FractalAI</div>
+</div>
+</dd>
+</dl>
+</div>
+<h1 id="title">Post-Quantum Verifiable Receipts for Agentic Commerce: A SCITT Profile</h1>
+<section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">AI agents increasingly buy, sell and pay on behalf of people and
+organizations. Existing agentic commerce protocols authorize these actions
+(mandates, delegated payment tokens, signed agent requests) and settle
+payments, but each produces evidence in its own format, signed with
+classical algorithms, and scoped to a single protocol hop. An auditor,
+merchant, payment network or regulator that later needs to establish what
+an agent did, under which authority, with which model, and with what
+outcome must reassemble evidence from several parties and trust that none
+of it will be forgeable once cryptographically relevant quantum computers
+exist.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-2">This document defines the Agentic Commerce Receipt (ACR): a small,
+deterministic CBOR claim set that binds an agent action to references to
+its authorization (for example an AP2 mandate or an x402 payment
+requirement), its inputs, the identity of the model that produced it, the
+payment evidence and the outcome, together with a per-stream sequence
+number and hash chain. An ACR is carried as one or more COSE_Sign1
+envelopes over the same payload, each signed with a different signature
+foundation (lattice-based ML-DSA-65, hash-based SLH-DSA and classical
+Ed25519 in the default suite), all of which must verify. The primary
+envelope is a valid SCITT Signed Statement, so receipts can be registered
+with a SCITT Transparency Service. Verification is offline and requires
+only the receipt and pinned issuer keys.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
+</section>
+<section class="note rfcEditorRemove" id="section-note.1">
+      <h2 id="name-about-this-document">
+<a href="#name-about-this-document" class="section-name selfRef">About This Document</a>
+      </h2>
+<p id="section-note.1-1">This note is to be removed before publishing as an RFC.<a href="#section-note.1-1" class="pilcrow">¶</a></p>
+<p id="section-note.1-2">
+        Status information for this document may be found at <span><a href="https://datatracker.ietf.org/doc/draft-romo-scitt-agentic-commerce-receipts/">https://datatracker.ietf.org/doc/draft-romo-scitt-agentic-commerce-receipts/</a></span>.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
+<p id="section-note.1-3">
+        Discussion of this document takes place on the
+        SCITT Working Group mailing list (<span><a href="mailto:scitt@ietf.org">mailto:scitt@ietf.org</a></span>),
+        which is archived at <span><a href="https://mailarchive.ietf.org/arch/browse/scitt/">https://mailarchive.ietf.org/arch/browse/scitt/</a></span>.
+        Subscribe at <span><a href="https://www.ietf.org/mailman/listinfo/scitt/">https://www.ietf.org/mailman/listinfo/scitt/</a></span>.<a href="#section-note.1-3" class="pilcrow">¶</a></p>
+</section>
+<div id="status-of-memo">
+<section id="section-boilerplate.1">
+        <h2 id="name-status-of-this-memo">
+<a href="#name-status-of-this-memo" class="section-name selfRef">Status of This Memo</a>
+        </h2>
+<p id="section-boilerplate.1-1">
+        This Internet-Draft is submitted in full conformance with the
+        provisions of BCP 78 and BCP 79.<a href="#section-boilerplate.1-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-2">
+        Internet-Drafts are working documents of the Internet Engineering Task
+        Force (IETF). Note that other groups may also distribute working
+        documents as Internet-Drafts. The list of current Internet-Drafts is
+        at <span><a href="https://datatracker.ietf.org/drafts/current/">https://datatracker.ietf.org/drafts/current/</a></span>.<a href="#section-boilerplate.1-2" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-3">
+        Internet-Drafts are draft documents valid for a maximum of six months
+        and may be updated, replaced, or obsoleted by other documents at any
+        time. It is inappropriate to use Internet-Drafts as reference
+        material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-4">
+        This Internet-Draft will expire on 15 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="copyright">
+<section id="section-boilerplate.2">
+        <h2 id="name-copyright-notice">
+<a href="#name-copyright-notice" class="section-name selfRef">Copyright Notice</a>
+        </h2>
+<p id="section-boilerplate.2-1">
+            Copyright (c) 2026 IETF Trust and the persons identified as the
+            document authors. All rights reserved.<a href="#section-boilerplate.2-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.2-2">
+            This document is subject to BCP 78 and the IETF Trust's Legal
+            Provisions Relating to IETF Documents
+            (<span><a href="https://trustee.ietf.org/license-info">https://trustee.ietf.org/license-info</a></span>) in effect on the date of
+            publication of this document. Please review these documents
+            carefully, as they describe your rights and restrictions with
+            respect to this document. Code Components extracted from this
+            document must include Revised BSD License text as described in
+            Section 4.e of the Trust Legal Provisions and are provided without
+            warranty as described in the Revised BSD License.<a href="#section-boilerplate.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#" onclick="scroll(0,0)" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
+                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-goals-and-non-goals" class="internal xref">Goals and Non-Goals</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.2">
+                <p id="section-toc.1-1.1.2.2.1" class="keepWithNext"><a href="#section-1.2" class="auto internal xref">1.2</a>.  <a href="#name-relationship-to-other-work" class="internal xref">Relationship to Other Work</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-conventions-and-definitions" class="internal xref">Conventions and Definitions</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-architecture" class="internal xref">Architecture</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-claims" class="internal xref">Claims</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
+                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-claim-set" class="internal xref">Claim Set</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
+                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-digests" class="internal xref">Digests</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.3">
+                <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-time" class="internal xref">Time</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.4">
+                <p id="section-toc.1-1.4.2.4.1"><a href="#section-4.4" class="auto internal xref">4.4</a>.  <a href="#name-sequence-and-chain" class="internal xref">Sequence and Chain</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-cose-encoding" class="internal xref">COSE Encoding</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-protected-header" class="internal xref">Protected Header</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
+                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-payload" class="internal xref">Payload</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
+                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-unprotected-header" class="internal xref">Unprotected Header</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4">
+                <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-acr-bundle" class="internal xref">ACR Bundle</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-multi-foundation-signatures" class="internal xref">Multi-Foundation Signatures</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.1">
+                <p id="section-toc.1-1.6.2.1.1"><a href="#section-6.1" class="auto internal xref">6.1</a>.  <a href="#name-default-suite" class="internal xref">Default Suite</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.2">
+                <p id="section-toc.1-1.6.2.2.1"><a href="#section-6.2" class="auto internal xref">6.2</a>.  <a href="#name-rationale-why-parallel-enve" class="internal xref">Rationale: Why Parallel Envelopes</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.3">
+                <p id="section-toc.1-1.6.2.3.1"><a href="#section-6.3" class="auto internal xref">6.3</a>.  <a href="#name-signing" class="internal xref">Signing</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.4">
+                <p id="section-toc.1-1.6.2.4.1"><a href="#section-6.4" class="auto internal xref">6.4</a>.  <a href="#name-semantics" class="internal xref">Semantics</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-verification-procedure" class="internal xref">Verification Procedure</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-transparency-anchoring" class="internal xref">Transparency Anchoring</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-bindings-to-agentic-commerc" class="internal xref">Bindings to Agentic Commerce Protocols</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.1">
+                <p id="section-toc.1-1.11.2.1.1"><a href="#section-11.1" class="auto internal xref">11.1</a>.  <a href="#name-what-a-valid-receipt-proves" class="internal xref">What a Valid Receipt Proves</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.2">
+                <p id="section-toc.1-1.11.2.2.1"><a href="#section-11.2" class="auto internal xref">11.2</a>.  <a href="#name-algorithm-failure-and-downg" class="internal xref">Algorithm Failure and Downgrade</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.3">
+                <p id="section-toc.1-1.11.2.3.1"><a href="#section-11.3" class="auto internal xref">11.3</a>.  <a href="#name-key-compromise-and-rotation" class="internal xref">Key Compromise and Rotation</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.4">
+                <p id="section-toc.1-1.11.2.4.1"><a href="#section-11.4" class="auto internal xref">11.4</a>.  <a href="#name-equivocation-and-truncation" class="internal xref">Equivocation and Truncation</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.5">
+                <p id="section-toc.1-1.11.2.5.1"><a href="#section-11.5" class="auto internal xref">11.5</a>.  <a href="#name-replay" class="internal xref">Replay</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.6">
+                <p id="section-toc.1-1.11.2.6.1"><a href="#section-11.6" class="auto internal xref">11.6</a>.  <a href="#name-parsing" class="internal xref">Parsing</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.7">
+                <p id="section-toc.1-1.11.2.7.1"><a href="#section-11.7" class="auto internal xref">11.7</a>.  <a href="#name-signature-sizes-and-denial-" class="internal xref">Signature Sizes and Denial of Service</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.8">
+                <p id="section-toc.1-1.11.2.8.1"><a href="#section-11.8" class="auto internal xref">11.8</a>.  <a href="#name-randomness" class="internal xref">Randomness</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.1">
+                <p id="section-toc.1-1.12.2.1.1"><a href="#section-12.1" class="auto internal xref">12.1</a>.  <a href="#name-cose-header-parameter" class="internal xref">COSE Header Parameter</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2">
+                <p id="section-toc.1-1.12.2.2.1"><a href="#section-12.2" class="auto internal xref">12.2</a>.  <a href="#name-media-type" class="internal xref">Media Type</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.3">
+                <p id="section-toc.1-1.12.2.3.1"><a href="#section-12.3" class="auto internal xref">12.3</a>.  <a href="#name-acr-binding-identifiers-reg" class="internal xref">ACR Binding Identifiers Registry</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.4">
+                <p id="section-toc.1-1.12.2.4.1"><a href="#section-12.4" class="auto internal xref">12.4</a>.  <a href="#name-acr-foundation-suites-regis" class="internal xref">ACR Foundation Suites Registry</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#section-13" class="auto internal xref">13</a>. <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1">
+                <p id="section-toc.1-1.13.2.1.1"><a href="#section-13.1" class="auto internal xref">13.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2">
+                <p id="section-toc.1-1.13.2.2.1"><a href="#section-13.2" class="auto internal xref">13.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-test-vectors" class="internal xref">Test Vectors</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
+            <p id="section-toc.1-1.15.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-implementation-status" class="internal xref">Implementation Status</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
+            <p id="section-toc.1-1.16.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
+            <p id="section-toc.1-1.17.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18">
+            <p id="section-toc.1-1.18.1"><a href="#appendix-E" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="introduction">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">Agentic commerce protocols are converging on a common shape: a principal
+authorizes an agent (an AP2 mandate <span>[<a href="#AP2" class="cite xref">AP2</a>]</span>, a Mastercard Verifiable Intent
+credential <span>[<a href="#VI" class="cite xref">VI</a>]</span>, an ACP delegated payment <span>[<a href="#ACP" class="cite xref">ACP</a>]</span>, a post-quantum
+delegation chain <span>[<a href="#I-D.durga-pquip-pqc-agentic-delegation" class="cite xref">I-D.durga-pquip-pqc-agentic-delegation</a>]</span>); the agent
+identifies itself to a counterparty (Visa Trusted Agent Protocol <span>[<a href="#TAP" class="cite xref">TAP</a>]</span> and
+other uses of HTTP Message Signatures <span>[<a href="#RFC9421" class="cite xref">RFC9421</a>]</span>, A2A Agent Cards <span>[<a href="#A2A" class="cite xref">A2A</a>]</span>);
+and a payment is settled (x402 <span>[<a href="#X402" class="cite xref">X402</a>]</span>, card networks, PSP tokens).<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">Each of these protocols produces evidence about its own step. AP2, for
+example, defines Checkout and Payment Receipts signed by the verifying
+party; x402 returns a settlement response naming a transaction. What none of
+them defines is a portable record, issued by the party operating the agent,
+that:<a href="#section-1-2" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-1-3">
+<li id="section-1-3.1">
+          <p id="section-1-3.1.1">links authorization, action, model identity, payment and outcome for one
+agent action into a single signed object;<a href="#section-1-3.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-1-3.2">
+          <p id="section-1-3.2.1">orders the actions of an agent in a stream whose truncation, reordering,
+replay and insertion are detectable;<a href="#section-1-3.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-1-3.3">
+          <p id="section-1-3.3.1">remains verifiable offline, years later, by a party that trusts none of
+the online services involved; and<a href="#section-1-3.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-1-3.4">
+          <p id="section-1-3.4.1">survives the failure of any single signature algorithm, including the
+failure of classical algorithms to a cryptographically relevant quantum
+computer (CRQC).<a href="#section-1-3.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
+<p id="section-1-4">Record retention horizons make the last point practical rather than
+theoretical: dispute, audit and regulatory evidence is commonly retained
+for years (see <span>[<a href="#EU-AI-ACT" class="cite xref">EU-AI-ACT</a>]</span> for logging and retention obligations on
+high-risk AI systems), which exceeds the expected safe lifetime of
+classical signatures against "forge later" attacks on archived evidence.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">This document specifies the Agentic Commerce Receipt as a profile of SCITT
+<span>[<a href="#RFC9943" class="cite xref">RFC9943</a>]</span>. It does not define a new log, a new authorization protocol or
+a new payment protocol. It composes with them: protocol objects are
+referenced by digest and typed by a binding identifier (<a href="#bindings" class="auto internal xref">Section 9</a>).<a href="#section-1-5" class="pilcrow">¶</a></p>
+<div id="goals-and-non-goals">
+<section id="section-1.1">
+        <h3 id="name-goals-and-non-goals">
+<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-goals-and-non-goals" class="section-name selfRef">Goals and Non-Goals</a>
+        </h3>
+<p id="section-1.1-1">Goals:<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-1.1-2.1">
+            <p id="section-1.1-2.1.1">A minimal claim set sufficient for an auditor to answer "which agent, on
+whose authority, did what, with which model and inputs, paid how, with
+what result, and in which order".<a href="#section-1.1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-1.1-2.2">
+            <p id="section-1.1-2.2.1">Offline verification with pinned keys; no callback to the issuer, the
+merchant, the facilitator or any transparency service.<a href="#section-1.1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-1.1-2.3">
+            <p id="section-1.1-2.3.1">Signature-foundation diversity with all-must-verify semantics and
+explicit downgrade protection.<a href="#section-1.1-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-1.1-2.4">
+            <p id="section-1.1-2.4.1">Registration of the primary envelope as a SCITT Signed Statement without
+modification.<a href="#section-1.1-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-1.1-3">Non-goals:<a href="#section-1.1-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-1.1-4.1">
+            <p id="section-1.1-4.1.1">Proving that the agent's decision was correct, that its inputs were
+true, or that the model behaved as intended. An ACR proves authorship and
+integrity of a statement made by its issuer, and nothing more
+(<a href="#sec-what-proved" class="auto internal xref">Section 11.1</a>).<a href="#section-1.1-4.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-1.1-4.2">
+            <p id="section-1.1-4.2.1">Replacing mandates, payment tokens or settlement messages.<a href="#section-1.1-4.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-1.1-4.3">
+            <p id="section-1.1-4.3.1">Defining agent identity. Agent identifiers are opaque strings, ideally
+resolvable through an existing mechanism (an A2A Agent Card, a SPIFFE ID,
+a TAP key directory entry).<a href="#section-1.1-4.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="relationship-to-other-work">
+<section id="section-1.2">
+        <h3 id="name-relationship-to-other-work">
+<a href="#section-1.2" class="section-number selfRef">1.2. </a><a href="#name-relationship-to-other-work" class="section-name selfRef">Relationship to Other Work</a>
+        </h3>
+<p id="section-1.2-1">Several individual Internet-Drafts define records of AI agent actions,
+including <span>[<a href="#I-D.sharif-agent-audit-trail" class="cite xref">I-D.sharif-agent-audit-trail</a>]</span>, <span>[<a href="#I-D.emirdag-scitt-ai-agent-execution" class="cite xref">I-D.emirdag-scitt-ai-agent-execution</a>]</span>,
+<span>[<a href="#I-D.noa-scitt-ai-agent-receipt" class="cite xref">I-D.noa-scitt-ai-agent-receipt</a>]</span>, <span>[<a href="#I-D.mih-scitt-agent-action-capsule" class="cite xref">I-D.mih-scitt-agent-action-capsule</a>]</span> and
+<span>[<a href="#I-D.sahu-agent-action-receipts" class="cite xref">I-D.sahu-agent-action-receipts</a>]</span>; <span>[<a href="#I-D.vauban-x402-consolidated" class="cite xref">I-D.vauban-x402-consolidated</a>]</span> defines
+receipts for x402 specifically. This document differs in three respects,
+and its authors would welcome convergence with any of them:<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-1.2-2">
+<li id="section-1.2-2.1">
+            <p id="section-1.2-2.1.1">It is scoped to commerce: it defines typed references to authorization
+and payment artifacts of the main agentic commerce protocols and a
+mapping for each (<a href="#bindings" class="auto internal xref">Section 9</a>).<a href="#section-1.2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-1.2-2.2">
+            <p id="section-1.2-2.2.1">Its signature layer is multi-foundation by construction: the default
+suite combines a lattice-based, a hash-based and a classical signature,
+and the verifier is told, in signed data, exactly which foundations the
+issuer committed to (<a href="#multi" class="auto internal xref">Section 6</a>).<a href="#section-1.2-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-1.2-2.3">
+            <p id="section-1.2-2.3.1">It binds a model identity digest into every receipt, intended to
+reference a signed model manifest such as the Model Activation Binding
+Token of <span>[<a href="#I-D.durga-scitt-model-activation-binding" class="cite xref">I-D.durga-scitt-model-activation-binding</a>]</span>.<a href="#section-1.2-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-1.2-3">The signature layer (<a href="#multi" class="auto internal xref">Section 6</a>) is deliberately separable from the claim set
+(<a href="#claims" class="auto internal xref">Section 4</a>). It can be applied to other agent-record payloads, and the
+claim set can be carried by other envelopes.<a href="#section-1.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="conventions-and-definitions">
+<section id="section-2">
+      <h2 id="name-conventions-and-definitions">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-conventions-and-definitions" class="section-name selfRef">Conventions and Definitions</a>
+      </h2>
+<p id="section-2-1">The key words "<span class="bcp14">MUST</span>", "<span class="bcp14">MUST NOT</span>", "<span class="bcp14">REQUIRED</span>", "<span class="bcp14">SHALL</span>", "<span class="bcp14">SHALL NOT</span>", "<span class="bcp14">SHOULD</span>", "<span class="bcp14">SHOULD NOT</span>", "<span class="bcp14">RECOMMENDED</span>", "<span class="bcp14">NOT RECOMMENDED</span>",
+"<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
+described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
+appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<p id="section-2-2">This document uses CDDL <span>[<a href="#RFC8610" class="cite xref">RFC8610</a>]</span> and CBOR diagnostic notation
+<span>[<a href="#RFC8949" class="cite xref">RFC8949</a>]</span>.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-2-3">
+        <dt id="section-2-3.1">Principal:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.2">
+          <p id="section-2-3.2.1">The person or organization on whose authority an agent acts.<a href="#section-2-3.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.3">Agent:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.4">
+          <p id="section-2-3.4.1">Software that takes actions, including commercial actions, on behalf of
+a Principal, typically using one or more AI models.<a href="#section-2-3.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.5">Operator:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.6">
+          <p id="section-2-3.6.1">The party that runs the Agent and is accountable for its actions. In this
+profile the Operator is the Issuer of receipts.<a href="#section-2-3.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.7">Issuer:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.8">
+          <p id="section-2-3.8.1">As in <span>[<a href="#RFC9943" class="cite xref">RFC9943</a>]</span>: the party that signs Signed Statements. Here, the
+Operator.<a href="#section-2-3.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.9">Counterparty:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.10">
+          <p id="section-2-3.10.1">A merchant, service or other agent with which the Agent transacts.<a href="#section-2-3.10.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.11">Authorization Artifact:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.12">
+          <p id="section-2-3.12.1">An object produced by an authorization protocol that grants the Agent
+authority for an action, for example an AP2 mandate, a Verifiable Intent
+credential, an x402 PaymentRequirements object, or a delegation chain.<a href="#section-2-3.12.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.13">Payment Evidence:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.14">
+          <p id="section-2-3.14.1">An object produced by a payment protocol that records the result of a
+payment, for example an x402 SettlementResponse or an AP2 Payment Receipt.<a href="#section-2-3.14.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.15">Agentic Commerce Receipt (ACR):</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.16">
+          <p id="section-2-3.16.1">The claim set defined in <a href="#claims" class="auto internal xref">Section 4</a>, signed as defined in <a href="#cose" class="auto internal xref">Section 5</a>.<a href="#section-2-3.16.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.17">Foundation:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.18">
+          <p id="section-2-3.18.1">The mathematical assumption underlying a signature algorithm: for
+example module lattices (ML-DSA <span>[<a href="#FIPS204" class="cite xref">FIPS204</a>]</span>), hash functions (SLH-DSA
+<span>[<a href="#FIPS205" class="cite xref">FIPS205</a>]</span>) or elliptic curves (Ed25519 <span>[<a href="#RFC8032" class="cite xref">RFC8032</a>]</span>).<a href="#section-2-3.18.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.19">Foundation Suite:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.20">
+          <p id="section-2-3.20.1">An ordered list of COSE algorithm identifiers, one per envelope in an
+ACR Bundle.<a href="#section-2-3.20.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.21">ACR Bundle:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.22">
+          <p id="section-2-3.22.1">A CBOR array of COSE_Sign1 messages, one per algorithm of a Foundation
+Suite, all over the same payload.<a href="#section-2-3.22.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.23">Primary Envelope:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.24">
+          <p id="section-2-3.24.1">The first COSE_Sign1 of an ACR Bundle. It is a SCITT Signed Statement.<a href="#section-2-3.24.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.25">Stream:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.26">
+          <p id="section-2-3.26.1">A sequence of ACRs from one Issuer, identified by a random 128-bit
+stream identifier, typically one per Agent instance or per session.<a href="#section-2-3.26.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-3.27">Sequence Floor:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-3.28">
+          <p id="section-2-3.28.1">The highest sequence number a Verifier has already accepted for a
+Stream. A receipt at or below the floor is stale.<a href="#section-2-3.28.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="architecture">
+<section id="section-3">
+      <h2 id="name-architecture">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-architecture" class="section-name selfRef">Architecture</a>
+      </h2>
+<span id="name-roles"></span><div id="fig-arch">
+<figure id="figure-1">
+        <div class="alignLeft art-ascii-art art-text artwork" id="section-3-1.1">
+<pre>
+            mandate /
+Principal --delegation--&gt; Agent --request+payment--&gt; Merchant
+                            |                            |
+            action, inputs, |                            | receipts,
+            model, payment, |                            | settlement
+            outcome         v                            |
+                      +-----------+ &lt;--------------------+
+                      | Operator  |
+                      | (Issuer)  |--primary envelope--&gt; SCITT TS
+                      +-----------+                         |
+                            | ACR Bundle                    |
+                            v                     COSE Receipt
+                 Verifier: auditor, network, &lt;-------------+
+                 merchant (offline, pinned keys)
+</pre>
+</div>
+<figcaption><a href="#figure-1" class="selfRef">Figure 1</a>:
+<a href="#name-roles" class="selfRef">Roles</a>
+        </figcaption></figure>
+</div>
+<p id="section-3-2">For each action it wishes to make accountable, the Operator assembles the
+claim set, signs it once per algorithm of its Foundation Suite, and
+delivers the resulting ACR Bundle to whoever needs it (the Principal, the
+Counterparty, an archive). It <span class="bcp14">MAY</span> register the Primary Envelope with a
+SCITT Transparency Service and attach the resulting COSE Receipt
+<span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span>.<a href="#section-3-2" class="pilcrow">¶</a></p>
+<p id="section-3-3">Which actions require an ACR is a policy decision outside the scope of this
+document. Operators <span class="bcp14">SHOULD</span> issue an ACR for every action that commits
+funds, accepts terms, or discloses regulated data, and <span class="bcp14">SHOULD</span> issue an ACR
+with an outcome of "denied" when such an action is refused, so that the
+absence of an action is also evidenced.<a href="#section-3-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="claims">
+<section id="section-4">
+      <h2 id="name-claims">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-claims" class="section-name selfRef">Claims</a>
+      </h2>
+<div id="claim-set">
+<section id="section-4.1">
+        <h3 id="name-claim-set">
+<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-claim-set" class="section-name selfRef">Claim Set</a>
+        </h3>
+<p id="section-4.1-1">The ACR payload is a CBOR map with text-string keys, encoded with the core
+deterministic encoding requirements of <span><a href="https://rfc-editor.org/rfc/rfc8949#section-4.2.1" class="relref">Section 4.2.1</a> of [<a href="#RFC8949" class="cite xref">RFC8949</a>]</span>.
+Floating-point values, indefinite-length items and duplicate keys <span class="bcp14">MUST NOT</span>
+appear.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<span id="name-acr-claim-set"></span><div id="cddl-claims">
+<figure id="figure-2">
+          <div class="breakable lang-cddl sourcecode" id="section-4.1-2.1">
+<pre>
+acr-claims = {
+  "v": 1,                     ; version of this profile
+  "iss": tstr,                ; Issuer (Operator) identifier, a URI
+  "sub": agent-ref,           ; the Agent
+  "iat": uint,                ; issuer-asserted, epoch seconds
+  "seq": sequence,            ; stream position
+  "act": action,              ; what was done
+  ? "auth": [+ authz-ref],    ; authority under which it was done
+  ? "in": [+ digest],         ; inputs the decision depended on
+  ? "model": model-ref,       ; model that produced the decision
+  ? "pay": [+ payment-ref],   ; payment evidence
+  "out": outcome,             ; result
+  ? "ext": { + tstr =&gt; any }  ; extensions, keys registered or URIs
+}
+
+agent-ref = {
+  "id": tstr,                 ; stable agent identifier (URI)
+  ? "card": digest,           ; e.g. digest of an A2A Agent Card
+  ? "inst": tstr              ; agent instance or workload identifier
+}
+
+sequence = {
+  "stream": bstr .size 16,    ; random stream identifier
+  "n": uint,                  ; 1 for the first receipt of a stream
+  ? "prev": digest            ; digest of previous payload
+}
+
+action = {
+  "type": tstr,               ; e.g. "purchase", "checkout"
+  ? "target": tstr,           ; URI of the resource or counterparty
+  "params": digest            ; digest of the action parameters
+}
+
+authz-ref = {
+  "type": binding-id,         ; see the Bindings section
+  "ref": digest               ; digest of the exact artifact bytes
+}
+
+model-ref = {
+  "id": tstr,                 ; model identifier
+  ? "ver": tstr,              ; version or revision
+  ? "root": digest            ; digest of a signed model manifest
+}
+
+payment-ref = {
+  "proto": binding-id,        ; e.g. "x402/2", "ap2", "acp"
+  ? "network": tstr,          ; e.g. CAIP-2 chain id, card network
+  ? "ref": tstr,              ; transaction or payment identifier
+  "evidence": digest          ; digest of the payment evidence bytes
+}
+
+outcome = {
+  "status": "success" / "failure" / "denied" /
+            "pending" / "reversed",
+  ? "result": digest,         ; digest of the result delivered
+  ? "receipts": [+ digest]    ; digests of counterparty receipts
+}
+
+digest = [
+  alg: int,                   ; COSE hash algorithm, -16 = SHA-256
+  value: bstr
+]
+
+binding-id = tstr
+</pre>
+</div>
+<figcaption><a href="#figure-2" class="selfRef">Figure 2</a>:
+<a href="#name-acr-claim-set" class="selfRef">ACR claim set</a>
+          </figcaption></figure>
+</div>
+</section>
+</div>
+<div id="digests">
+<section id="section-4.2">
+        <h3 id="name-digests">
+<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-digests" class="section-name selfRef">Digests</a>
+        </h3>
+<p id="section-4.2-1">Every reference to an external object is a digest of the exact octets of
+that object as it was received or produced (for a JWT or SD-JWT, the
+compact serialization; for a JSON message, the octets as transmitted). An
+ACR never re-serializes the referenced object. Issuers <span class="bcp14">MUST</span> support SHA-256
+(COSE algorithm -16) and <span class="bcp14">MAY</span> use other COSE hash algorithms; Verifiers <span class="bcp14">MUST</span>
+reject digests whose algorithm they do not support.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-2">Digests of low-entropy objects (for example a short cart) can be inverted
+by guessing. Issuers <span class="bcp14">SHOULD</span> ensure referenced objects contain a salt or
+other high-entropy member, or reference a salted container instead
+(<a href="#privacy" class="auto internal xref">Section 10</a>).<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="time">
+<section id="section-4.3">
+        <h3 id="name-time">
+<a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-time" class="section-name selfRef">Time</a>
+        </h3>
+<p id="section-4.3-1">"iat" is asserted by the Issuer and is not independently verifiable from
+the receipt alone. Independent time evidence comes from transparency
+registration (<a href="#transparency" class="auto internal xref">Section 8</a>) or from time evidence inside referenced
+artifacts (for example a block timestamp of a settled payment).<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sequence">
+<section id="section-4.4">
+        <h3 id="name-sequence-and-chain">
+<a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-sequence-and-chain" class="section-name selfRef">Sequence and Chain</a>
+        </h3>
+<p id="section-4.4-1">Each Stream starts at "n" = 1 and increments by exactly one per receipt.
+For "n" greater than 1, "prev" <span class="bcp14">MUST</span> be present and <span class="bcp14">MUST</span> be the digest of
+the payload octets of the receipt with sequence number "n" - 1.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
+<p id="section-4.4-2">A Verifier that keeps state per (Issuer, stream) records a Sequence Floor.
+A receipt whose "n" is not greater than the floor <span class="bcp14">MUST</span> be rejected as stale.
+A Verifier holding the previous payload <span class="bcp14">MUST</span> check "prev". Truncation of
+the end of a stream is not detectable from the chain alone; it is detected
+by comparing against a later signed head, a transparency log, or a
+counterparty's copy (<a href="#sec-truncation" class="auto internal xref">Section 11.4</a>).<a href="#section-4.4-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="cose">
+<section id="section-5">
+      <h2 id="name-cose-encoding">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-cose-encoding" class="section-name selfRef">COSE Encoding</a>
+      </h2>
+<div id="protected-header">
+<section id="section-5.1">
+        <h3 id="name-protected-header">
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-protected-header" class="section-name selfRef">Protected Header</a>
+        </h3>
+<p id="section-5.1-1">Each envelope of an ACR Bundle is a COSE_Sign1 <span>[<a href="#RFC9052" class="cite xref">RFC9052</a>]</span> whose protected
+header contains:<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-5.1-2">
+          <dt id="section-5.1-2.1">alg (1):</dt>
+          <dd style="margin-left: 1.5em" id="section-5.1-2.2">
+            <p id="section-5.1-2.2.1">The algorithm of this envelope. <span class="bcp14">MUST</span> equal the algorithm at this
+envelope's index in the Foundation Suite.<a href="#section-5.1-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-5.1-2.3">kid (4):</dt>
+          <dd style="margin-left: 1.5em" id="section-5.1-2.4">
+            <p id="section-5.1-2.4.1">The SHA-256 digest of the public key octets for this algorithm. Required
+by <span>[<a href="#RFC9943" class="cite xref">RFC9943</a>]</span> when no X.509 header is present.<a href="#section-5.1-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-5.1-2.5">content type (3):</dt>
+          <dd style="margin-left: 1.5em" id="section-5.1-2.6">
+            <p id="section-5.1-2.6.1">"application/acr+cbor".<a href="#section-5.1-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-5.1-2.7">CWT Claims (15):</dt>
+          <dd style="margin-left: 1.5em" id="section-5.1-2.8">
+            <p id="section-5.1-2.8.1">A map containing at least iss (1), equal to the "iss" claim, and sub (2),
+equal to the "sub"."id" claim, as required for SCITT Signed Statements by
+<span>[<a href="#RFC9943" class="cite xref">RFC9943</a>]</span>; see <span>[<a href="#RFC9597" class="cite xref">RFC9597</a>]</span>.<a href="#section-5.1-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-5.1-2.9">acr-fs (TBD1):</dt>
+          <dd style="margin-left: 1.5em" id="section-5.1-2.10">
+            <p id="section-5.1-2.10.1">The Foundation Suite parameter: a two-element array of the suite and
+the zero-based index of this envelope within it.<a href="#section-5.1-2.10.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<div class="lang-cddl sourcecode" id="section-5.1-3">
+<pre>
+acr-fs-value = [
+  suite: [+ int],             ; ordered COSE algorithm identifiers
+  index: uint                 ; position of this envelope
+]
+</pre><a href="#section-5.1-3" class="pilcrow">¶</a>
+</div>
+<p id="section-5.1-4">Until a value is assigned, implementations of this draft use the text label
+"acr-fs".<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.1-5">The protected header <span class="bcp14">MUST</span> be encoded deterministically. The CWT Claims, the
+content type and the suite <span class="bcp14">MUST</span> be identical in all envelopes of a bundle.<a href="#section-5.1-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="payload">
+<section id="section-5.2">
+        <h3 id="name-payload">
+<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-payload" class="section-name selfRef">Payload</a>
+        </h3>
+<p id="section-5.2-1">The payload is the deterministically encoded claim set, embedded (not
+detached) in every envelope. All envelopes of a bundle <span class="bcp14">MUST</span> carry
+byte-identical payloads. Since ACR claim sets are small (the example in
+<a href="#vectors" class="auto internal xref">Appendix A</a> is 627 octets), embedding avoids a separate integrity channel.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="unprotected-header">
+<section id="section-5.3">
+        <h3 id="name-unprotected-header">
+<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-unprotected-header" class="section-name selfRef">Unprotected Header</a>
+        </h3>
+<p id="section-5.3-1">The unprotected header is empty when the bundle is created. After
+registration with a SCITT Transparency Service, the COSE Receipt
+<span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span> is placed in the "receipts" header parameter (394) of the
+Primary Envelope's unprotected header. This does not affect any signature.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="acr-bundle">
+<section id="section-5.4">
+        <h3 id="name-acr-bundle">
+<a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-acr-bundle" class="section-name selfRef">ACR Bundle</a>
+        </h3>
+<div class="lang-cddl sourcecode" id="section-5.4-1">
+<pre>
+acr-bundle = [+ COSE_Sign1_Tagged]
+</pre><a href="#section-5.4-1" class="pilcrow">¶</a>
+</div>
+<p id="section-5.4-2">The bundle has exactly as many envelopes as the suite has algorithms,
+ordered by index. The Primary Envelope (index 0) <span class="bcp14">MUST</span> use a post-quantum
+algorithm.<a href="#section-5.4-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="multi">
+<section id="section-6">
+      <h2 id="name-multi-foundation-signatures">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-multi-foundation-signatures" class="section-name selfRef">Multi-Foundation Signatures</a>
+      </h2>
+<div id="default-suite">
+<section id="section-6.1">
+        <h3 id="name-default-suite">
+<a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-default-suite" class="section-name selfRef">Default Suite</a>
+        </h3>
+<p id="section-6.1-1">Implementations <span class="bcp14">MUST</span> support Foundation Suite 1:<a href="#section-6.1-1" class="pilcrow">¶</a></p>
+<span id="name-foundation-suite-1"></span><div id="tab-suite">
+<table class="center" id="table-1">
+          <caption>
+<a href="#table-1" class="selfRef">Table 1</a>:
+<a href="#name-foundation-suite-1" class="selfRef">Foundation Suite 1</a>
+          </caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Index</th>
+              <th class="text-left" rowspan="1" colspan="1">Algorithm</th>
+              <th class="text-left" rowspan="1" colspan="1">COSE alg</th>
+              <th class="text-left" rowspan="1" colspan="1">Foundation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">0</td>
+              <td class="text-left" rowspan="1" colspan="1">ML-DSA-65</td>
+              <td class="text-left" rowspan="1" colspan="1">-49</td>
+              <td class="text-left" rowspan="1" colspan="1">module lattices</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">1</td>
+              <td class="text-left" rowspan="1" colspan="1">SLH-DSA-SHA2-128s</td>
+              <td class="text-left" rowspan="1" colspan="1">-51 (requested)</td>
+              <td class="text-left" rowspan="1" colspan="1">hash functions</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">2</td>
+              <td class="text-left" rowspan="1" colspan="1">Ed25519</td>
+              <td class="text-left" rowspan="1" colspan="1">-19</td>
+              <td class="text-left" rowspan="1" colspan="1">elliptic curve (classical)</td>
+            </tr>
+          </tbody>
+        </table>
+</div>
+<p id="section-6.1-3">ML-DSA-65 is specified in <span>[<a href="#FIPS204" class="cite xref">FIPS204</a>]</span> with COSE identifiers from <span>[<a href="#RFC9964" class="cite xref">RFC9964</a>]</span>;
+SLH-DSA-SHA2-128s in <span>[<a href="#FIPS205" class="cite xref">FIPS205</a>]</span> with the identifier requested in
+<span>[<a href="#I-D.ietf-cose-sphincs-plus" class="cite xref">I-D.ietf-cose-sphincs-plus</a>]</span>; Ed25519 in <span>[<a href="#RFC8032" class="cite xref">RFC8032</a>]</span> with the identifier
+from <span>[<a href="#RFC9864" class="cite xref">RFC9864</a>]</span>. All three use pure signing with an empty context string, as required by
+their COSE specifications. Domain separation comes from the COSE
+Sig_structure, the content type and the acr-fs parameter, all of which are
+signed.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
+<p id="section-6.1-4">Suite 1 is approximately 11.2 KB of signatures per receipt (3309 + 7856 +
+64 octets), plus three protected headers and three copies of the payload.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="rationale-why-parallel-envelopes">
+<section id="section-6.2">
+        <h3 id="name-rationale-why-parallel-enve">
+<a href="#section-6.2" class="section-number selfRef">6.2. </a><a href="#name-rationale-why-parallel-enve" class="section-name selfRef">Rationale: Why Parallel Envelopes</a>
+        </h3>
+<p id="section-6.2-1">LAMPS has standardized composite ML-DSA for X.509 <span>[<a href="#RFC10073" class="cite xref">RFC10073</a>]</span>, and
+<span>[<a href="#I-D.ietf-jose-pq-composite-sigs" class="cite xref">I-D.ietf-jose-pq-composite-sigs</a>]</span> defines composite signatures for JOSE
+and COSE. A composite signature binds one post-quantum and one traditional
+component into a single algorithm identifier, and both must verify. This
+profile instead uses one COSE_Sign1 per foundation because:<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-6.2-2">
+<li id="section-6.2-2.1">
+            <p id="section-6.2-2.1.1">It allows a hash-based foundation. Composite constructions pair ML-DSA
+with a traditional algorithm; they do not add SLH-DSA, whose security
+rests only on hash-function properties and which is therefore the most
+conservative hedge against a cryptanalytic break of lattices.<a href="#section-6.2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-6.2-2.2">
+            <p id="section-6.2-2.2.1">The Primary Envelope is an ordinary SCITT Signed Statement with a single
+registered algorithm, and can be registered, transported and verified by
+SCITT implementations that know nothing about this profile.<a href="#section-6.2-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-6.2-2.3">
+            <p id="section-6.2-2.3.1">Archival re-signing (adding a new foundation years later) produces a new
+bundle without altering existing envelopes.<a href="#section-6.2-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-6.2-3">The cost is that envelopes can be separated from each other. This profile
+compensates by committing, in every envelope's protected header, to the
+full suite and to the envelope's position, so that removal, reordering,
+substitution and mixing are detected (<a href="#verify" class="auto internal xref">Section 7</a>).<a href="#section-6.2-3" class="pilcrow">¶</a></p>
+<p id="section-6.2-4">A composite algorithm <span class="bcp14">MAY</span> appear as a member of a Foundation Suite (for
+example a composite ML-DSA-65 with Ed25519 algorithm as index 0), in which
+case its own all-components-must-verify rule applies within that envelope.<a href="#section-6.2-4" class="pilcrow">¶</a></p>
+<p id="section-6.2-5">This approach matches the dual-envelope pattern of
+<span>[<a href="#I-D.jones-scitt-pqc-migration" class="cite xref">I-D.jones-scitt-pqc-migration</a>]</span> and the hybrid suite of
+<span>[<a href="#I-D.durga-pquip-pqc-agentic-delegation" class="cite xref">I-D.durga-pquip-pqc-agentic-delegation</a>]</span> (two independent signatures over
+the same pre-image, both mandatory), extended with an explicit signed suite
+commitment and a third foundation.<a href="#section-6.2-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="signing">
+<section id="section-6.3">
+        <h3 id="name-signing">
+<a href="#section-6.3" class="section-number selfRef">6.3. </a><a href="#name-signing" class="section-name selfRef">Signing</a>
+        </h3>
+<p id="section-6.3-1">To create an ACR Bundle, the Issuer:<a href="#section-6.3-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-6.3-2">
+<li id="section-6.3-2.1">
+            <p id="section-6.3-2.1.1">Encodes the claim set deterministically, producing payload P.<a href="#section-6.3-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-6.3-2.2">
+            <p id="section-6.3-2.2.1">For each index i of its suite S: builds the protected header with alg =
+S[i], kid, content type, CWT Claims and acr-fs = [S, i]; encodes it
+deterministically as H_i; computes the Sig_structure
+["Signature1", H_i, h'', P]; signs it with the key for S[i].<a href="#section-6.3-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-6.3-2.3">
+            <p id="section-6.3-2.3.1">Emits the array of the resulting COSE_Sign1_Tagged messages in index
+order.<a href="#section-6.3-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-6.3-3">An Issuer <span class="bcp14">MUST NOT</span> issue two different payloads with the same (iss,
+stream, n). An Issuer <span class="bcp14">SHOULD</span> use hedged (randomized) signing where the
+algorithm supports it; deterministic signing is used in the test vectors
+only to make them reproducible.<a href="#section-6.3-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="semantics">
+<section id="section-6.4">
+        <h3 id="name-semantics">
+<a href="#section-6.4" class="section-number selfRef">6.4. </a><a href="#name-semantics" class="section-name selfRef">Semantics</a>
+        </h3>
+<p id="section-6.4-1">A bundle is valid only if every envelope verifies. There is no "k of n"
+mode: a Verifier that accepted any single foundation would reduce the
+security of the bundle to that of its weakest member. A Verifier that
+cannot verify a member algorithm <span class="bcp14">MUST</span> treat the bundle as unverifiable,
+not as partially valid. Verifiers apply a local policy listing the suites
+they accept (<a href="#verify" class="auto internal xref">Section 7</a>, step 5); suites that omit every post-quantum
+algorithm <span class="bcp14">MUST NOT</span> be accepted for receipts intended to outlive a CRQC.<a href="#section-6.4-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="verify">
+<section id="section-7">
+      <h2 id="name-verification-procedure">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-verification-procedure" class="section-name selfRef">Verification Procedure</a>
+      </h2>
+<p id="section-7-1">A Verifier is configured with:<a href="#section-7-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-7-2.1">
+          <p id="section-7-2.1.1">a set of trusted keys, each with its algorithm and kid, obtained out of
+band (pinned);<a href="#section-7-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-2.2">
+          <p id="section-7-2.2.1">the list of acceptable Foundation Suites;<a href="#section-7-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-2.3">
+          <p id="section-7-2.3.1">optionally, per (iss, stream): a Sequence Floor and the payload of the
+latest accepted receipt.<a href="#section-7-2.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-7-3">Given an ACR Bundle, the Verifier performs the following steps in order and
+stops at the first failure, returning the reason code shown.<a href="#section-7-3" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-7-4">
+<li id="section-7-4.1">
+          <p id="section-7-4.1.1">Decode the bundle as a non-empty CBOR array of COSE_Sign1_Tagged (tag
+18) messages, each with a bstr protected header, a map unprotected
+header, a bstr payload and a bstr signature. Otherwise: "malformed".<a href="#section-7-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-7-4.2">
+          <p id="section-7-4.2.1">Decode each protected header as a map; it <span class="bcp14">MUST</span> be deterministically
+encoded. Otherwise: "malformed" or "non_deterministic_header".<a href="#section-7-4.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-7-4.3">
+          <p id="section-7-4.3.1">Let S be the suite in acr-fs of the first envelope. Every envelope <span class="bcp14">MUST</span>
+carry acr-fs with the same suite S. Otherwise: "suite_inconsistent".<a href="#section-7-4.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-7-4.4">
+          <p id="section-7-4.4.1">The number of envelopes <span class="bcp14">MUST</span> equal the length of S. Otherwise:
+"suite_length_mismatch". For each envelope at position i, the acr-fs
+index <span class="bcp14">MUST</span> equal i and alg <span class="bcp14">MUST</span> equal S[i]. Otherwise:
+"suite_order_mismatch".<a href="#section-7-4.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-7-4.5">
+          <p id="section-7-4.5.1">Every envelope <span class="bcp14">MUST</span> carry a byte-identical payload (otherwise
+"payload_mismatch") and identical CWT Claims, and content type
+"application/acr+cbor" (otherwise "header_mismatch").<a href="#section-7-4.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-7-4.6">
+          <p id="section-7-4.6.1">S <span class="bcp14">MUST</span> be one of the acceptable suites. Otherwise:
+"suite_not_acceptable".<a href="#section-7-4.6.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-7-4.7">
+          <p id="section-7-4.7.1">For each envelope, select the trusted key whose algorithm equals alg and
+whose kid equals the kid header. Otherwise: "unknown_key". Verify the
+signature over ["Signature1", protected, h'', payload] with the empty
+context string. Any failure: "signature_invalid".<a href="#section-7-4.7.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-7-4.8">
+          <p id="section-7-4.8.1">Decode the payload as an acr-claims map with "v" = 1, deterministically
+encoded. Otherwise: "malformed_claims" or "non_deterministic_claims".
+The CWT Claims iss and sub <span class="bcp14">MUST</span> equal "iss" and "sub"."id". Otherwise:
+"issuer_mismatch".<a href="#section-7-4.8.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-7-4.9">
+          <p id="section-7-4.9.1">If a Sequence Floor is held for (iss, stream), "n" <span class="bcp14">MUST</span> be greater than
+it. Otherwise: "stale_sequence". If the previous payload is held, "prev"
+<span class="bcp14">MUST</span> be its SHA-256 digest. Otherwise: "chain_mismatch".<a href="#section-7-4.9.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-7-4.10">
+          <p id="section-7-4.10.1">If a COSE Receipt is present in the Primary Envelope and the Verifier
+trusts the Transparency Service, verify it per <span>[<a href="#RFC9942" class="cite xref">RFC9942</a>]</span>. Failure of
+this optional step <span class="bcp14">MUST</span> be reported separately from the result of
+steps 1-9.<a href="#section-7-4.10.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
+<p id="section-7-5">On success the Verifier <span class="bcp14">MAY</span> raise the floor to "n" and store the payload.
+Steps 3-5 run before any signature verification so that structurally
+inconsistent bundles are rejected cheaply; implementations <span class="bcp14">MAY</span> reorder
+steps internally provided the result is identical. The reason codes are
+used by the test vectors (<a href="#vectors" class="auto internal xref">Appendix A</a>) to check that independent
+implementations agree on why a bundle fails, not only that it fails.<a href="#section-7-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="transparency">
+<section id="section-8">
+      <h2 id="name-transparency-anchoring">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-transparency-anchoring" class="section-name selfRef">Transparency Anchoring</a>
+      </h2>
+<p id="section-8-1">Offline verification proves that the holder's receipt is authentic. It
+does not prove that the Issuer did not also sign a conflicting receipt
+(equivocation), nor bound when the receipt existed. Registering the
+Primary Envelope with a SCITT Transparency Service <span>[<a href="#RFC9943" class="cite xref">RFC9943</a>]</span> through
+<span>[<a href="#I-D.ietf-scitt-scrapi" class="cite xref">I-D.ietf-scitt-scrapi</a>]</span> provides both, to the extent the Transparency
+Service and its log are trusted and monitored.<a href="#section-8-1" class="pilcrow">¶</a></p>
+<p id="section-8-2">Issuers <span class="bcp14">SHOULD</span> register at least the receipts of actions that commit
+funds, and <span class="bcp14">SHOULD</span> periodically register a signed stream head (a receipt
+whose action type is "stream-head" and whose "params" digest covers the
+last "n" and payload digest) so that truncation becomes detectable.<a href="#section-8-2" class="pilcrow">¶</a></p>
+<p id="section-8-3">Because only the Primary Envelope is registered, the COSE Receipt
+attests to the payload and the full suite commitment (both are in its
+protected header and payload), but the Transparency Service is not required
+to verify the non-primary envelopes. Verifiers still perform <a href="#verify" class="auto internal xref">Section 7</a> on
+the whole bundle.<a href="#section-8-3" class="pilcrow">¶</a></p>
+<p id="section-8-4">Transparency Services built on Merkle-tree logs in the style of
+<span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span> provide inclusion and consistency proofs; auditors <span class="bcp14">SHOULD</span>
+monitor log consistency rather than rely on a single inclusion proof.<a href="#section-8-4" class="pilcrow">¶</a></p>
+<p id="section-8-5">Other anchoring mechanisms (public blockchains, RFC 3161 time-stamping,
+OpenTimestamps) can be used in addition; their evidence is carried in
+"ext" or alongside the bundle and is out of scope.<a href="#section-8-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="bindings">
+<section id="section-9">
+      <h2 id="name-bindings-to-agentic-commerc">
+<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-bindings-to-agentic-commerc" class="section-name selfRef">Bindings to Agentic Commerce Protocols</a>
+      </h2>
+<p id="section-9-1">A binding identifier names the protocol and object type of a referenced
+artifact so that a Verifier knows how to obtain and interpret the octets
+behind a digest. This section defines initial identifiers. In all cases the
+digest covers the exact octets exchanged in that protocol.<a href="#section-9-1" class="pilcrow">¶</a></p>
+<span id="name-initial-bindings"></span><div id="tab-bindings">
+<table class="center" id="table-2">
+        <caption>
+<a href="#table-2" class="selfRef">Table 2</a>:
+<a href="#name-initial-bindings" class="selfRef">Initial bindings</a>
+        </caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Protocol object</th>
+            <th class="text-left" rowspan="1" colspan="1">ACR claim</th>
+            <th class="text-left" rowspan="1" colspan="1">binding-id</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">AP2 closed Checkout Mandate (SD-JWT)</td>
+            <td class="text-left" rowspan="1" colspan="1">auth</td>
+            <td class="text-left" rowspan="1" colspan="1">ap2-checkout-mandate</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">AP2 closed Payment Mandate (SD-JWT)</td>
+            <td class="text-left" rowspan="1" colspan="1">auth</td>
+            <td class="text-left" rowspan="1" colspan="1">ap2-payment-mandate</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">AP2 open (intent) Mandate</td>
+            <td class="text-left" rowspan="1" colspan="1">auth</td>
+            <td class="text-left" rowspan="1" colspan="1">ap2-open-mandate</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">AP2 Checkout / Payment Receipt (JWT)</td>
+            <td class="text-left" rowspan="1" colspan="1">out.receipts</td>
+            <td class="text-left" rowspan="1" colspan="1">(digest only)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">AP2 payment_id</td>
+            <td class="text-left" rowspan="1" colspan="1">pay (proto, ref)</td>
+            <td class="text-left" rowspan="1" colspan="1">ap2</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">x402 PaymentRequirements (accepted)</td>
+            <td class="text-left" rowspan="1" colspan="1">auth</td>
+            <td class="text-left" rowspan="1" colspan="1">x402-payment-requirements</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">x402 SettlementResponse</td>
+            <td class="text-left" rowspan="1" colspan="1">pay (evidence, ref, network)</td>
+            <td class="text-left" rowspan="1" colspan="1">x402/2</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">ACP delegated payment request</td>
+            <td class="text-left" rowspan="1" colspan="1">auth</td>
+            <td class="text-left" rowspan="1" colspan="1">acp-delegated-payment</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">ACP checkout completion response</td>
+            <td class="text-left" rowspan="1" colspan="1">out.result</td>
+            <td class="text-left" rowspan="1" colspan="1">(digest only)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Verifiable Intent L3 credential</td>
+            <td class="text-left" rowspan="1" colspan="1">auth</td>
+            <td class="text-left" rowspan="1" colspan="1">vi-execution</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">TAP / RFC 9421 signature headers</td>
+            <td class="text-left" rowspan="1" colspan="1">in</td>
+            <td class="text-left" rowspan="1" colspan="1">(digest only)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">A2A signed Agent Card</td>
+            <td class="text-left" rowspan="1" colspan="1">sub.card</td>
+            <td class="text-left" rowspan="1" colspan="1">(digest only)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">PQ agentic delegation chain</td>
+            <td class="text-left" rowspan="1" colspan="1">auth</td>
+            <td class="text-left" rowspan="1" colspan="1">pq-agentic-delegation</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Model Activation Binding Token</td>
+            <td class="text-left" rowspan="1" colspan="1">model.root</td>
+            <td class="text-left" rowspan="1" colspan="1">(digest only)</td>
+          </tr>
+        </tbody>
+      </table>
+</div>
+<p id="section-9-3">References: AP2 <span>[<a href="#AP2" class="cite xref">AP2</a>]</span>; x402 <span>[<a href="#X402" class="cite xref">X402</a>]</span>; ACP <span>[<a href="#ACP" class="cite xref">ACP</a>]</span>; Verifiable Intent
+<span>[<a href="#VI" class="cite xref">VI</a>]</span>; Visa TAP <span>[<a href="#TAP" class="cite xref">TAP</a>]</span> and HTTP Message Signatures <span>[<a href="#RFC9421" class="cite xref">RFC9421</a>]</span>; A2A
+<span>[<a href="#A2A" class="cite xref">A2A</a>]</span>; PQ agentic delegation <span>[<a href="#I-D.durga-pquip-pqc-agentic-delegation" class="cite xref">I-D.durga-pquip-pqc-agentic-delegation</a>]</span>;
+Model Activation Binding <span>[<a href="#I-D.durga-scitt-model-activation-binding" class="cite xref">I-D.durga-scitt-model-activation-binding</a>]</span>.
+For x402, "pay"."ref" carries the SettlementResponse "transaction" and
+"pay"."network" its "network"; the PaymentPayload <span class="bcp14">MAY</span> be referenced as a
+second "pay" entry.<a href="#section-9-3" class="pilcrow">¶</a></p>
+<p id="section-9-4">Notes:<a href="#section-9-4" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-9-5.1">
+          <p id="section-9-5.1.1">AP2 mandates already contain hashes that join checkout and payment
+("checkout_hash", "transaction_id"). The ACR does not replace that
+linkage; it adds the Operator's signed statement that a given agent action
+relied on these exact mandates, ordered in a stream, under a post-quantum
+signature.<a href="#section-9-5.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-9-5.2">
+          <p id="section-9-5.2.1">AP2 Checkout and Payment Receipts are signed by the verifying party
+(merchant, credential provider). Referencing their digests in
+"out.receipts" lets an auditor check both sides from one record.<a href="#section-9-5.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-9-5.3">
+          <p id="section-9-5.3.1">x402 settlement responses identify an on-chain transaction; the on-chain
+record is independent time and payment evidence.<a href="#section-9-5.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-9-5.4">
+          <p id="section-9-5.4.1">TAP and Mastercard Agent Pay authenticate the agent to the merchant at
+request time with HTTP Message Signatures. Those signatures are request
+authentication, not receipts; their digests can be included as inputs.<a href="#section-9-5.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-9-6">The bindings above are informative descriptions of third-party
+specifications as of the date of this document and will need review as
+those specifications evolve. They have not been reviewed by the owners of
+those specifications.<a href="#section-9-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="privacy">
+<section id="section-10">
+      <h2 id="name-privacy-considerations">
+<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
+      </h2>
+<p id="section-10-1">ACRs carry digests, not contents, of mandates, carts, inputs and results.
+Digests of low-entropy data can be reversed by enumeration; the referenced
+objects <span class="bcp14">SHOULD</span> include salts (AP2 SD-JWT disclosures are salted
+<span>[<a href="#RFC9901" class="cite xref">RFC9901</a>]</span>) or the Issuer <span class="bcp14">SHOULD</span> reference a salted wrapper.<a href="#section-10-1" class="pilcrow">¶</a></p>
+<p id="section-10-2">"sub", "iss", "target" and "pay"."ref" can identify parties and link
+transactions. Registering receipts in a public transparency log makes these
+values public. Operators <span class="bcp14">SHOULD</span> register only the receipts whose
+publication is acceptable, <span class="bcp14">SHOULD</span> consider pseudonymous stream identifiers
+and agent instance identifiers, and <span class="bcp14">MAY</span> register a digest-only Signed
+Statement (hash envelope) referencing the bundle instead of the bundle
+itself.<a href="#section-10-2" class="pilcrow">¶</a></p>
+<p id="section-10-3">Retention obligations and data protection obligations can conflict;
+because ACRs contain no personal data by design except identifiers chosen
+by the Operator, the conflict is reduced but not eliminated.<a href="#section-10-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="security-considerations">
+<section id="section-11">
+      <h2 id="name-security-considerations">
+<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<div id="sec-what-proved">
+<section id="section-11.1">
+        <h3 id="name-what-a-valid-receipt-proves">
+<a href="#section-11.1" class="section-number selfRef">11.1. </a><a href="#name-what-a-valid-receipt-proves" class="section-name selfRef">What a Valid Receipt Proves</a>
+        </h3>
+<p id="section-11.1-1">A valid ACR proves that holders of the pinned keys signed exactly these
+claims, and that the bundle was not truncated, reordered or mixed. It does
+NOT prove that the action happened, that the referenced artifacts are
+authentic (they must be verified under their own protocols), that the model
+named in "model" actually produced the output, that the inputs were true,
+or that the time in "iat" is correct. Binding "model" to the model actually
+executed requires runtime attestation, for example
+<span>[<a href="#I-D.durga-scitt-model-activation-binding" class="cite xref">I-D.durga-scitt-model-activation-binding</a>]</span>.<a href="#section-11.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="algorithm-failure-and-downgrade">
+<section id="section-11.2">
+        <h3 id="name-algorithm-failure-and-downg">
+<a href="#section-11.2" class="section-number selfRef">11.2. </a><a href="#name-algorithm-failure-and-downg" class="section-name selfRef">Algorithm Failure and Downgrade</a>
+        </h3>
+<p id="section-11.2-1">The suite is in every signed protected header, so an attacker cannot strip
+envelopes or replace the suite without invalidating signatures. Downgrade
+to a weaker suite issued legitimately by the Issuer (for example
+classical-only) is prevented by Verifier policy (step 6), not by the
+receipt. If one foundation is broken, an attacker can forge that envelope
+but not the others; since all must verify, the bundle remains
+unforgeable as long as one foundation holds and the corresponding key is
+not compromised.<a href="#section-11.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="key-compromise-and-rotation">
+<section id="section-11.3">
+        <h3 id="name-key-compromise-and-rotation">
+<a href="#section-11.3" class="section-number selfRef">11.3. </a><a href="#name-key-compromise-and-rotation" class="section-name selfRef">Key Compromise and Rotation</a>
+        </h3>
+<p id="section-11.3-1">Compromise of one key of a suite has the same effect as a break of that
+foundation. Compromise of all keys allows forgery of new receipts; receipts
+registered in a transparency log before the compromise remain
+distinguishable by their inclusion time. Issuers <span class="bcp14">SHOULD</span> keep keys of
+different foundations in separate key stores, derived from independent
+seeds, and <span class="bcp14">SHOULD</span> publish key sets with validity periods (key epochs).<a href="#section-11.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-truncation">
+<section id="section-11.4">
+        <h3 id="name-equivocation-and-truncation">
+<a href="#section-11.4" class="section-number selfRef">11.4. </a><a href="#name-equivocation-and-truncation" class="section-name selfRef">Equivocation and Truncation</a>
+        </h3>
+<p id="section-11.4-1">An Issuer can sign two different receipts for the same (stream, n) and show
+each to a different party. Sequence floors detect this only for a Verifier
+that sees both. Transparency registration and counterparty retention of
+receipts make equivocation detectable. Deleting the tail of a stream is not
+detectable from the chain; signed stream heads registered in a transparency
+log bound it.<a href="#section-11.4-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="replay">
+<section id="section-11.5">
+        <h3 id="name-replay">
+<a href="#section-11.5" class="section-number selfRef">11.5. </a><a href="#name-replay" class="section-name selfRef">Replay</a>
+        </h3>
+<p id="section-11.5-1">A valid receipt presented again is detected by a stateful Verifier through
+the Sequence Floor. Stateless Verifiers cannot detect replay and <span class="bcp14">MUST NOT</span>
+use ACR validity alone to authorize a new payment.<a href="#section-11.5-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="parsing">
+<section id="section-11.6">
+        <h3 id="name-parsing">
+<a href="#section-11.6" class="section-number selfRef">11.6. </a><a href="#name-parsing" class="section-name selfRef">Parsing</a>
+        </h3>
+<p id="section-11.6-1">Verifiers <span class="bcp14">MUST</span> reject indefinite-length items, duplicate map keys,
+non-deterministic encodings, trailing bytes and unknown "v" values. The
+signature covers the protected header and payload octets exactly as
+received; the deterministic-encoding checks exist so that two
+implementations never disagree on which claims were signed.<a href="#section-11.6-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="signature-sizes-and-denial-of-service">
+<section id="section-11.7">
+        <h3 id="name-signature-sizes-and-denial-">
+<a href="#section-11.7" class="section-number selfRef">11.7. </a><a href="#name-signature-sizes-and-denial-" class="section-name selfRef">Signature Sizes and Denial of Service</a>
+        </h3>
+<p id="section-11.7-1">SLH-DSA verification is more expensive than ML-DSA or Ed25519. Verifiers
+<span class="bcp14">SHOULD</span> perform the structural steps (1-6) before any signature verification,
+and <span class="bcp14">SHOULD</span> limit bundle size (Suite 1 bundles are about 14 KB).<a href="#section-11.7-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="randomness">
+<section id="section-11.8">
+        <h3 id="name-randomness">
+<a href="#section-11.8" class="section-number selfRef">11.8. </a><a href="#name-randomness" class="section-name selfRef">Randomness</a>
+        </h3>
+<p id="section-11.8-1">ML-DSA and SLH-DSA support hedged signing. Deterministic signing is
+acceptable but removes protection against some fault attacks; hedged
+signing is <span class="bcp14">RECOMMENDED</span> for production.<a href="#section-11.8-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="iana-considerations">
+<section id="section-12">
+      <h2 id="name-iana-considerations">
+<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<div id="cose-header-parameter">
+<section id="section-12.1">
+        <h3 id="name-cose-header-parameter">
+<a href="#section-12.1" class="section-number selfRef">12.1. </a><a href="#name-cose-header-parameter" class="section-name selfRef">COSE Header Parameter</a>
+        </h3>
+<p id="section-12.1-1">IANA is requested to register the following in the "COSE Header
+Parameters" registry:<a href="#section-12.1-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-12.1-2.1">
+            <p id="section-12.1-2.1.1">Name: acr-fs<a href="#section-12.1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.1-2.2">
+            <p id="section-12.1-2.2.1">Label: TBD1 (requested from the range 256 to 65535)<a href="#section-12.1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.1-2.3">
+            <p id="section-12.1-2.3.1">Value Type: array<a href="#section-12.1-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.1-2.4">
+            <p id="section-12.1-2.4.1">Value Registry: COSE Algorithms<a href="#section-12.1-2.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.1-2.5">
+            <p id="section-12.1-2.5.1">Description: Foundation Suite and envelope index of an Agentic Commerce
+Receipt bundle<a href="#section-12.1-2.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.1-2.6">
+            <p id="section-12.1-2.6.1">Reference: this document<a href="#section-12.1-2.6.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="media-type">
+<section id="section-12.2">
+        <h3 id="name-media-type">
+<a href="#section-12.2" class="section-number selfRef">12.2. </a><a href="#name-media-type" class="section-name selfRef">Media Type</a>
+        </h3>
+<p id="section-12.2-1">IANA is requested to register the media type "application/acr+cbor" per
+<span>[<a href="#RFC6838" class="cite xref">RFC6838</a>]</span>:<a href="#section-12.2-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-12.2-2.1">
+            <p id="section-12.2-2.1.1">Type name: application<a href="#section-12.2-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.2-2.2">
+            <p id="section-12.2-2.2.1">Subtype name: acr+cbor<a href="#section-12.2-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.2-2.3">
+            <p id="section-12.2-2.3.1">Required parameters: none<a href="#section-12.2-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.2-2.4">
+            <p id="section-12.2-2.4.1">Optional parameters: none<a href="#section-12.2-2.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.2-2.5">
+            <p id="section-12.2-2.5.1">Encoding considerations: binary (CBOR)<a href="#section-12.2-2.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.2-2.6">
+            <p id="section-12.2-2.6.1">Security considerations: see the Security Considerations section of this
+document<a href="#section-12.2-2.6.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.2-2.7">
+            <p id="section-12.2-2.7.1">Interoperability considerations: none<a href="#section-12.2-2.7.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.2-2.8">
+            <p id="section-12.2-2.8.1">Published specification: this document<a href="#section-12.2-2.8.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.2-2.9">
+            <p id="section-12.2-2.9.1">Applications that use this media type: agentic commerce systems, audit and
+dispute tooling<a href="#section-12.2-2.9.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.2-2.10">
+            <p id="section-12.2-2.10.1">Fragment identifier considerations: none<a href="#section-12.2-2.10.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.2-2.11">
+            <p id="section-12.2-2.11.1">Additional information: none<a href="#section-12.2-2.11.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.2-2.12">
+            <p id="section-12.2-2.12.1">Person and email address to contact for further information: the author<a href="#section-12.2-2.12.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.2-2.13">
+            <p id="section-12.2-2.13.1">Intended usage: COMMON<a href="#section-12.2-2.13.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.2-2.14">
+            <p id="section-12.2-2.14.1">Restrictions on usage: none<a href="#section-12.2-2.14.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-12.2-2.15">
+            <p id="section-12.2-2.15.1">Author/Change controller: IETF<a href="#section-12.2-2.15.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+<div id="acr-binding-identifiers-registry">
+<section id="section-12.3">
+        <h3 id="name-acr-binding-identifiers-reg">
+<a href="#section-12.3" class="section-number selfRef">12.3. </a><a href="#name-acr-binding-identifiers-reg" class="section-name selfRef">ACR Binding Identifiers Registry</a>
+        </h3>
+<p id="section-12.3-1">IANA is requested to create the "Agentic Commerce Receipt Binding
+Identifiers" registry with the policy Specification Required. Each entry
+has a binding-id (text string), a description, and a reference. Initial
+contents are the binding-id values in <a href="#tab-bindings" class="auto internal xref">Table 2</a>, with this document
+as reference.<a href="#section-12.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="acr-foundation-suites-registry">
+<section id="section-12.4">
+        <h3 id="name-acr-foundation-suites-regis">
+<a href="#section-12.4" class="section-number selfRef">12.4. </a><a href="#name-acr-foundation-suites-regis" class="section-name selfRef">ACR Foundation Suites Registry</a>
+        </h3>
+<p id="section-12.4-1">IANA is requested to create the "Agentic Commerce Receipt Foundation
+Suites" registry with the policy Specification Required, listing named
+suites (an identifier, an ordered list of COSE algorithm values, and a
+reference). Initial entry: "suite-1" = [-49, -51, -19], this document.
+Registration is informative; the suite carried in a receipt is always the
+explicit algorithm list.<a href="#section-12.4-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="sec-combined-references">
+<section id="section-13">
+      <h2 id="name-references">
+<a href="#section-13" class="section-number selfRef">13. </a><a href="#name-references" class="section-name selfRef">References</a>
+      </h2>
+<div id="sec-normative-references">
+<section id="section-13.1">
+        <h3 id="name-normative-references">
+<a href="#section-13.1" class="section-number selfRef">13.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+        </h3>
+<dl class="references">
+<dt id="FIPS204">[FIPS204]</dt>
+        <dd>
+<span class="refAuthor">National Institute of Standards and Technology</span>, <span class="refTitle">"Module-Lattice-Based Digital Signature Standard"</span>, <span class="seriesInfo">FIPS 204</span>, <span class="seriesInfo">DOI 10.6028/NIST.FIPS.204</span>, <time datetime="2024-08" class="refDate">August 2024</time>, <span>&lt;<a href="https://doi.org/10.6028/NIST.FIPS.204">https://doi.org/10.6028/NIST.FIPS.204</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="FIPS205">[FIPS205]</dt>
+        <dd>
+<span class="refAuthor">National Institute of Standards and Technology</span>, <span class="refTitle">"Stateless Hash-Based Digital Signature Standard"</span>, <span class="seriesInfo">FIPS 205</span>, <span class="seriesInfo">DOI 10.6028/NIST.FIPS.205</span>, <time datetime="2024-08" class="refDate">August 2024</time>, <span>&lt;<a href="https://doi.org/10.6028/NIST.FIPS.205">https://doi.org/10.6028/NIST.FIPS.205</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.ietf-cose-sphincs-plus">[I-D.ietf-cose-sphincs-plus]</dt>
+        <dd>
+<span class="refAuthor">Prorock, M.</span>, <span class="refAuthor">Steele, O.</span>, and <span class="refAuthor">H. Tschofenig</span>, <span class="refTitle">"SLH-DSA for JOSE and COSE"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-cose-sphincs-plus-11</span>, <time datetime="2026-11-19" class="refDate">19 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-cose-sphincs-plus-11">https://datatracker.ietf.org/doc/html/draft-ietf-cose-sphincs-plus-11</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2119">[RFC2119]</dt>
+        <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+        <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8610">[RFC8610]</dt>
+        <dd>
+<span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Vigano, C.</span>, and <span class="refAuthor">C. Bormann</span>, <span class="refTitle">"Concise Data Definition Language (CDDL): A Notational Convention to Express Concise Binary Object Representation (CBOR) and JSON Data Structures"</span>, <span class="seriesInfo">RFC 8610</span>, <span class="seriesInfo">DOI 10.17487/RFC8610</span>, <time datetime="2019-06" class="refDate">June 2019</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8610">https://www.rfc-editor.org/rfc/rfc8610</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8949">[RFC8949]</dt>
+        <dd>
+<span class="refAuthor">Bormann, C.</span> and <span class="refAuthor">P. Hoffman</span>, <span class="refTitle">"Concise Binary Object Representation (CBOR)"</span>, <span class="seriesInfo">STD 94</span>, <span class="seriesInfo">RFC 8949</span>, <span class="seriesInfo">DOI 10.17487/RFC8949</span>, <time datetime="2020-12" class="refDate">December 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8949">https://www.rfc-editor.org/rfc/rfc8949</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9052">[RFC9052]</dt>
+        <dd>
+<span class="refAuthor">Schaad, J.</span>, <span class="refTitle">"CBOR Object Signing and Encryption (COSE): Structures and Process"</span>, <span class="seriesInfo">STD 96</span>, <span class="seriesInfo">RFC 9052</span>, <span class="seriesInfo">DOI 10.17487/RFC9052</span>, <time datetime="2022-08" class="refDate">August 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9052">https://www.rfc-editor.org/rfc/rfc9052</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9597">[RFC9597]</dt>
+        <dd>
+<span class="refAuthor">Looker, T.</span> and <span class="refAuthor">M.B. Jones</span>, <span class="refTitle">"CBOR Web Token (CWT) Claims in COSE Headers"</span>, <span class="seriesInfo">RFC 9597</span>, <span class="seriesInfo">DOI 10.17487/RFC9597</span>, <time datetime="2024-06" class="refDate">June 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9597">https://www.rfc-editor.org/rfc/rfc9597</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9864">[RFC9864]</dt>
+        <dd>
+<span class="refAuthor">Jones, M.B.</span> and <span class="refAuthor">O. Steele</span>, <span class="refTitle">"Fully-Specified Algorithms for JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE)"</span>, <span class="seriesInfo">RFC 9864</span>, <span class="seriesInfo">DOI 10.17487/RFC9864</span>, <time datetime="2025-10" class="refDate">October 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9864">https://www.rfc-editor.org/rfc/rfc9864</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9943">[RFC9943]</dt>
+        <dd>
+<span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Delignat-Lavaud, A.</span>, <span class="refAuthor">Fournet, C.</span>, <span class="refAuthor">Deshpande, Y.</span>, and <span class="refAuthor">S. Lasker</span>, <span class="refTitle">"An Architecture for Trustworthy and Transparent Digital Supply Chains"</span>, <span class="seriesInfo">RFC 9943</span>, <span class="seriesInfo">DOI 10.17487/RFC9943</span>, <time datetime="2026-06" class="refDate">June 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9943">https://www.rfc-editor.org/rfc/rfc9943</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9964">[RFC9964]</dt>
+      <dd>
+<span class="refAuthor">Prorock, M.</span> and <span class="refAuthor">O. Steele</span>, <span class="refTitle">"ML-DSA for JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE)"</span>, <span class="seriesInfo">RFC 9964</span>, <span class="seriesInfo">DOI 10.17487/RFC9964</span>, <time datetime="2026-05" class="refDate">May 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9964">https://www.rfc-editor.org/rfc/rfc9964</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="sec-informative-references">
+<section id="section-13.2">
+        <h3 id="name-informative-references">
+<a href="#section-13.2" class="section-number selfRef">13.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+        </h3>
+<dl class="references">
+<dt id="A2A">[A2A]</dt>
+        <dd>
+<span class="refAuthor">Linux Foundation A2A Project</span>, <span class="refTitle">"Agent2Agent (A2A) Protocol Specification, version 1.0"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://a2a-protocol.org/">https://a2a-protocol.org/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="ACP">[ACP]</dt>
+        <dd>
+<span class="refAuthor">OpenAI and Stripe</span>, <span class="refTitle">"Agentic Commerce Protocol"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/agentic-commerce-protocol/agentic-commerce-protocol">https://github.com/agentic-commerce-protocol/agentic-commerce-protocol</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="ACR-VECTORS">[ACR-VECTORS]</dt>
+        <dd>
+<span class="refAuthor">FractalAI</span>, <span class="refTitle">"Test vectors and reference verifiers for draft-romo-scitt-agentic-commerce-receipts"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/johnInarti/fractalai-lab/tree/main/estandar/acr">https://github.com/johnInarti/fractalai-lab/tree/main/estandar/acr</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="AP2">[AP2]</dt>
+        <dd>
+<span class="refAuthor">Google and contributors</span>, <span class="refTitle">"Agent Payments Protocol (AP2), version 0.2"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/google-agentic-commerce/AP2">https://github.com/google-agentic-commerce/AP2</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="EU-AI-ACT">[EU-AI-ACT]</dt>
+        <dd>
+<span class="refAuthor">European Union</span>, <span class="refTitle">"Regulation (EU) 2024/1689 (Artificial Intelligence Act), as amended by Regulation (EU) 2026/1744"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="http://data.europa.eu/eli/reg/2026/1744/oj">http://data.europa.eu/eli/reg/2026/1744/oj</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.durga-pquip-pqc-agentic-delegation">[I-D.durga-pquip-pqc-agentic-delegation]</dt>
+        <dd>
+<span class="refAuthor">Durga, R. K.</span>, <span class="refTitle">"Post-Quantum Hybrid Cryptographic Delegation Chains and Merkle-Aggregated Execution Receipts for Autonomous AI Agents"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-durga-pquip-pqc-agentic-delegation-02</span>, <time datetime="2026-11-25" class="refDate">25 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-durga-pquip-pqc-agentic-delegation-02">https://datatracker.ietf.org/doc/html/draft-durga-pquip-pqc-agentic-delegation-02</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.durga-scitt-model-activation-binding">[I-D.durga-scitt-model-activation-binding]</dt>
+        <dd>
+<span class="refAuthor">Durga, R. K.</span>, <span class="refTitle">"Merkle-Anchored Model Weight Release and RATS-Attested Runtime Activation Binding for Edge and Cloud AI Fleets"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-durga-scitt-model-activation-binding-00</span>, <time datetime="2026-11-02" class="refDate">2 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-durga-scitt-model-activation-binding-00">https://datatracker.ietf.org/doc/html/draft-durga-scitt-model-activation-binding-00</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.emirdag-scitt-ai-agent-execution">[I-D.emirdag-scitt-ai-agent-execution]</dt>
+        <dd>
+<span class="refAuthor">Emirdag, P.</span> and <span class="refAuthor">D. Feichtinger</span>, <span class="refTitle">"AI Agent Execution Profile of SCITT"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-emirdag-scitt-ai-agent-execution-01</span>, <time datetime="2026-10-12" class="refDate">12 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-emirdag-scitt-ai-agent-execution-01">https://datatracker.ietf.org/doc/html/draft-emirdag-scitt-ai-agent-execution-01</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.ietf-jose-pq-composite-sigs">[I-D.ietf-jose-pq-composite-sigs]</dt>
+        <dd>
+<span class="refAuthor">Prabel, L.</span>, <span class="refAuthor">Shuzhou, S.</span>, <span class="refAuthor">Gray, J.</span>, and <span class="refAuthor">T. Reddy.K</span>, <span class="refTitle">"PQ/T Hybrid Composite Signatures for JOSE and COSE"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-jose-pq-composite-sigs-07</span>, <time datetime="2026-11-23" class="refDate">23 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-pq-composite-sigs-07">https://datatracker.ietf.org/doc/html/draft-ietf-jose-pq-composite-sigs-07</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.ietf-scitt-scrapi">[I-D.ietf-scitt-scrapi]</dt>
+        <dd>
+<span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Geater, J.</span>, and <span class="refAuthor">A. Delignat-Lavaud</span>, <span class="refTitle">"Supply Chain Integrity, Transparency, and Trust (SCITT) Reference APIs"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-scitt-scrapi-11</span>, <time datetime="2026-06-26" class="refDate">26 June 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-scitt-scrapi-11">https://datatracker.ietf.org/doc/html/draft-ietf-scitt-scrapi-11</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.jones-scitt-pqc-migration">[I-D.jones-scitt-pqc-migration]</dt>
+        <dd>
+<span class="refAuthor">Jones, V.</span>, <span class="refTitle">"Post-Quantum Migration for Detached Evidence Handoffs"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-jones-scitt-pqc-migration-01</span>, <time datetime="2026-12-03" class="refDate">3 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-jones-scitt-pqc-migration-01">https://datatracker.ietf.org/doc/html/draft-jones-scitt-pqc-migration-01</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.mih-scitt-agent-action-capsule">[I-D.mih-scitt-agent-action-capsule]</dt>
+        <dd>
+<span class="refAuthor">Mih, S.</span>, <span class="refTitle">"An Agent Action Capsule Profile for SCITT"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-mih-scitt-agent-action-capsule-06</span>, <time datetime="2026-11-25" class="refDate">25 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-mih-scitt-agent-action-capsule-06">https://datatracker.ietf.org/doc/html/draft-mih-scitt-agent-action-capsule-06</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.noa-scitt-ai-agent-receipt">[I-D.noa-scitt-ai-agent-receipt]</dt>
+        <dd>
+<span class="refAuthor">Toraman, T.</span>, <span class="refTitle">"A SCITT Profile for AI-Agent Action Receipts"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-noa-scitt-ai-agent-receipt-01</span>, <time datetime="2026-08-14" class="refDate">14 August 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-noa-scitt-ai-agent-receipt-01">https://datatracker.ietf.org/doc/html/draft-noa-scitt-ai-agent-receipt-01</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.sahu-agent-action-receipts">[I-D.sahu-agent-action-receipts]</dt>
+        <dd>
+<span class="refAuthor">sahu, N.</span>, <span class="refTitle">"Signed, Hash-Chained Action Receipts for AI Agents"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-sahu-agent-action-receipts-01</span>, <time datetime="2026-11-29" class="refDate">29 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-sahu-agent-action-receipts-01">https://datatracker.ietf.org/doc/html/draft-sahu-agent-action-receipts-01</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.sharif-agent-audit-trail">[I-D.sharif-agent-audit-trail]</dt>
+        <dd>
+<span class="refAuthor">Sharif, R.</span>, <span class="refTitle">"Agent Audit Trail: A Tamper-Evident Record Format for Autonomous AI Systems"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-sharif-agent-audit-trail-12</span>, <time datetime="2026-12-11" class="refDate">11 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-sharif-agent-audit-trail-12">https://datatracker.ietf.org/doc/html/draft-sharif-agent-audit-trail-12</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.vauban-x402-consolidated">[I-D.vauban-x402-consolidated]</dt>
+        <dd>
+<span class="refAuthor">Research, V.</span>, <span class="refTitle">"x402 Cryptographic Receipts: Format, Post-Quantum Discipline, and Starknet Anchor"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-vauban-x402-consolidated-00</span>, <time datetime="2026-05-29" class="refDate">29 May 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-vauban-x402-consolidated-00">https://datatracker.ietf.org/doc/html/draft-vauban-x402-consolidated-00</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6838">[RFC6838]</dt>
+        <dd>
+<span class="refAuthor">Freed, N.</span>, <span class="refAuthor">Klensin, J.</span>, and <span class="refAuthor">T. Hansen</span>, <span class="refTitle">"Media Type Specifications and Registration Procedures"</span>, <span class="seriesInfo">BCP 13</span>, <span class="seriesInfo">RFC 6838</span>, <span class="seriesInfo">DOI 10.17487/RFC6838</span>, <time datetime="2013-01" class="refDate">January 2013</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6838">https://www.rfc-editor.org/rfc/rfc6838</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8032">[RFC8032]</dt>
+        <dd>
+<span class="refAuthor">Josefsson, S.</span> and <span class="refAuthor">I. Liusvaara</span>, <span class="refTitle">"Edwards-Curve Digital Signature Algorithm (EdDSA)"</span>, <span class="seriesInfo">RFC 8032</span>, <span class="seriesInfo">DOI 10.17487/RFC8032</span>, <time datetime="2017-01" class="refDate">January 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8032">https://www.rfc-editor.org/rfc/rfc8032</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9162">[RFC9162]</dt>
+        <dd>
+<span class="refAuthor">Laurie, B.</span>, <span class="refAuthor">Messeri, E.</span>, and <span class="refAuthor">R. Stradling</span>, <span class="refTitle">"Certificate Transparency Version 2.0"</span>, <span class="seriesInfo">RFC 9162</span>, <span class="seriesInfo">DOI 10.17487/RFC9162</span>, <time datetime="2021-12" class="refDate">December 2021</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9162">https://www.rfc-editor.org/rfc/rfc9162</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9421">[RFC9421]</dt>
+        <dd>
+<span class="refAuthor">Backman, A., Ed.</span>, <span class="refAuthor">Richer, J., Ed.</span>, and <span class="refAuthor">M. Sporny</span>, <span class="refTitle">"HTTP Message Signatures"</span>, <span class="seriesInfo">RFC 9421</span>, <span class="seriesInfo">DOI 10.17487/RFC9421</span>, <time datetime="2024-02" class="refDate">February 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9421">https://www.rfc-editor.org/rfc/rfc9421</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9901">[RFC9901]</dt>
+        <dd>
+<span class="refAuthor">Fett, D.</span>, <span class="refAuthor">Yasuda, K.</span>, and <span class="refAuthor">B. Campbell</span>, <span class="refTitle">"Selective Disclosure for JSON Web Tokens"</span>, <span class="seriesInfo">RFC 9901</span>, <span class="seriesInfo">DOI 10.17487/RFC9901</span>, <time datetime="2025-11" class="refDate">November 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9901">https://www.rfc-editor.org/rfc/rfc9901</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9942">[RFC9942]</dt>
+        <dd>
+<span class="refAuthor">Steele, O.</span>, <span class="refAuthor">Birkholz, H.</span>, <span class="refAuthor">Delignat-Lavaud, A.</span>, and <span class="refAuthor">C. Fournet</span>, <span class="refTitle">"CBOR Object Signing and Encryption (COSE) Receipts"</span>, <span class="seriesInfo">RFC 9942</span>, <span class="seriesInfo">DOI 10.17487/RFC9942</span>, <time datetime="2026-06" class="refDate">June 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9942">https://www.rfc-editor.org/rfc/rfc9942</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC10073">[RFC10073]</dt>
+        <dd>
+<span class="refAuthor">Ounsworth, M.</span>, <span class="refAuthor">Gray, J.</span>, <span class="refAuthor">Pala, M.</span>, <span class="refAuthor">Klaußner, J.</span>, and <span class="refAuthor">S. Fluhrer</span>, <span class="refTitle">"Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure"</span>, <span class="seriesInfo">RFC 10073</span>, <span class="seriesInfo">DOI 10.17487/RFC10073</span>, <time datetime="2026-11" class="refDate">November 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc10073">https://www.rfc-editor.org/rfc/rfc10073</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="TAP">[TAP]</dt>
+        <dd>
+<span class="refAuthor">Visa</span>, <span class="refTitle">"Trusted Agent Protocol"</span>, <time datetime="2025" class="refDate">2025</time>, <span>&lt;<a href="https://developer.visa.com/capabilities/trusted-agent-protocol">https://developer.visa.com/capabilities/trusted-agent-protocol</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="VI">[VI]</dt>
+        <dd>
+<span class="refAuthor">Mastercard and contributors</span>, <span class="refTitle">"Verifiable Intent, Draft v0.1"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/agent-intent/verifiable-intent">https://github.com/agent-intent/verifiable-intent</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="X402">[X402]</dt>
+      <dd>
+<span class="refAuthor">x402 Foundation</span>, <span class="refTitle">"x402 Protocol Specification, version 2"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/x402-foundation/x402/blob/main/specs/x402-specification-v2.md">https://github.com/x402-foundation/x402/blob/main/specs/x402-specification-v2.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="vectors">
+<section id="appendix-A">
+      <h2 id="name-test-vectors">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-test-vectors" class="section-name selfRef">Test Vectors</a>
+      </h2>
+<p id="appendix-A-1">Twelve test vectors accompany this draft <span>[<a href="#ACR-VECTORS" class="cite xref">ACR-VECTORS</a>]</span>. They were
+generated with a JavaScript implementation using the @noble/post-quantum
+0.6.1, @noble/curves 2.2.0 and @noble/hashes 2.2.0 libraries, and verified
+by an independently written Python implementation using cbor2,
+dilithium-py, slh-dsa and the Python cryptography package. Both
+implementations return the same verdict and the same reason code for all
+twelve vectors.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<p id="appendix-A-2">All keys are test keys whose seeds are derived from public labels
+("ACR-TEST-VECTOR-SEED/..."); they <span class="bcp14">MUST NOT</span> be used for any other purpose.
+Signatures in the vectors are deterministic so that the file can be
+regenerated byte for byte.<a href="#appendix-A-2" class="pilcrow">¶</a></p>
+<span id="name-test-vectors-2"></span><div id="tab-vectors">
+<table class="center" id="table-3">
+        <caption>
+<a href="#table-3" class="selfRef">Table 3</a>:
+<a href="#name-test-vectors-2" class="selfRef">Test vectors</a>
+        </caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">ID</th>
+            <th class="text-left" rowspan="1" colspan="1">Case</th>
+            <th class="text-left" rowspan="1" colspan="1">Expected</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">P1</td>
+            <td class="text-left" rowspan="1" colspan="1">x402 purchase, Suite 1, first receipt of a stream</td>
+            <td class="text-left" rowspan="1" colspan="1">valid</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">P2</td>
+            <td class="text-left" rowspan="1" colspan="1">AP2 checkout and payment mandates, n = 2 chained to P1, floor 1</td>
+            <td class="text-left" rowspan="1" colspan="1">valid</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">P3</td>
+            <td class="text-left" rowspan="1" colspan="1">Suite with SLH-DSA-SHA2-128f under a private-use algorithm value (-65601)</td>
+            <td class="text-left" rowspan="1" colspan="1">valid (if suite accepted)</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">N1</td>
+            <td class="text-left" rowspan="1" colspan="1">outcome status altered in all envelopes</td>
+            <td class="text-left" rowspan="1" colspan="1">signature_invalid</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">N2</td>
+            <td class="text-left" rowspan="1" colspan="1">SLH-DSA envelope removed</td>
+            <td class="text-left" rowspan="1" colspan="1">suite_length_mismatch</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">N3</td>
+            <td class="text-left" rowspan="1" colspan="1">SLH-DSA and Ed25519 envelopes swapped</td>
+            <td class="text-left" rowspan="1" colspan="1">suite_order_mismatch</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">N4</td>
+            <td class="text-left" rowspan="1" colspan="1">P1 replayed to a Verifier with floor 1</td>
+            <td class="text-left" rowspan="1" colspan="1">stale_sequence</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">N5</td>
+            <td class="text-left" rowspan="1" colspan="1">Ed25519 envelope validly signs a different payload</td>
+            <td class="text-left" rowspan="1" colspan="1">payload_mismatch</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">N6</td>
+            <td class="text-left" rowspan="1" colspan="1">Ed25519-only bundle, all signatures valid</td>
+            <td class="text-left" rowspan="1" colspan="1">suite_not_acceptable</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">N7</td>
+            <td class="text-left" rowspan="1" colspan="1">Suite 1 bundle signed by untrusted keys</td>
+            <td class="text-left" rowspan="1" colspan="1">unknown_key</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">N8</td>
+            <td class="text-left" rowspan="1" colspan="1">n = 2 with a "prev" that does not match P1</td>
+            <td class="text-left" rowspan="1" colspan="1">chain_mismatch</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">N9</td>
+            <td class="text-left" rowspan="1" colspan="1">content type changed in one protected header</td>
+            <td class="text-left" rowspan="1" colspan="1">header_mismatch</td>
+          </tr>
+        </tbody>
+      </table>
+</div>
+<p id="appendix-A-4">The P1 payload in diagnostic notation:<a href="#appendix-A-4" class="pilcrow">¶</a></p>
+<div class="lang-cbor-diag sourcecode" id="appendix-A-5">
+<pre>
+{
+  "v": 1,
+  "in": [[-16, h'7c7d1f89822577cd239819f4429b795d
+                 0458529fc9772c3c1df434f26f48da94']],
+  "act": {
+    "type": "purchase",
+    "params": [-16, h'7c7d1f89822577cd239819f4429b795d
+                      0458529fc9772c3c1df434f26f48da94'],
+    "target": "https://api.example/report"
+  },
+  "iat": 1797087600,
+  "iss": "https://operator.example/acr",
+  "out": {
+    "result": [-16, h'6bc09ee3aeaaeb903b818eb2252c38d5
+                      8ec9a8b189a85156114e15fc5f79e6b3'],
+    "status": "success"
+  },
+  "pay": [{
+    "ref": "0x11111111111111111111111111111111"
+           "11111111111111111111111111111111",
+    "proto": "x402/2",
+    "network": "eip155:8453",
+    "evidence": [-16, h'bc805b2683f0209b5eb85fbe2e9eab55
+                        0af2e93cdbc50eeebfc34a3b3a7ebb10']
+  }],
+  "seq": {"n": 1, "stream": h'2ebe15782fe07624b0b29ae16c23f988'},
+  "sub": {"id": "urn:example:agent:shopper-01"},
+  "auth": [{
+    "ref": [-16, h'9a6ccc8129fedb8978c8cbee94f196c3
+                   0609146057ff15f765f7b87a4d2378a0'],
+    "type": "x402-payment-requirements"
+  }],
+  "model": {
+    "id": "example-llm",
+    "ver": "2026-11",
+    "root": [-16, h'1fa4f085d849799b461c7f990aeddf1c
+                    5e8ca1d0410564c044f665def74c769b']
+  }
+}
+</pre><a href="#appendix-A-5" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A-6">(Adjacent text strings are concatenated, per <span><a href="https://rfc-editor.org/rfc/rfc8610#appendix-G.4" class="relref">Appendix G.4</a> of [<a href="#RFC8610" class="cite xref">RFC8610</a>]</span>.)<a href="#appendix-A-6" class="pilcrow">¶</a></p>
+<p id="appendix-A-7">The encoded P1 payload is 627 octets with SHA-256
+f9952324a75cbb2b48ecaa5404fbdba4eca5b30650004e4d42c514ceb0a8c98d.
+The P1 bundle is 13562 octets with SHA-256
+0b187465f033490dd2ea565f72c0b0cdf2a6e259d5c9e18e1bd1a47eb4c18d60.<a href="#appendix-A-7" class="pilcrow">¶</a></p>
+<p id="appendix-A-8">The protected header of the P1 Primary Envelope:<a href="#appendix-A-8" class="pilcrow">¶</a></p>
+<div class="lang-cbor-diag sourcecode" id="appendix-A-9">
+<pre>
+{
+  1: -49,
+  3: "application/acr+cbor",
+  4: h'be045316ccea66b664c8e44784fbe174
+       7e610ca0fa7f5ad8fc531355001d8b7d',
+  15: {1: "https://operator.example/acr",
+       2: "urn:example:agent:shopper-01"},
+  "acr-fs": [[-49, -51, -19], 0]
+}
+</pre><a href="#appendix-A-9" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="implementation-status">
+<section id="appendix-B">
+      <h2 id="name-implementation-status">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-implementation-status" class="section-name selfRef">Implementation Status</a>
+      </h2>
+<p id="appendix-B-1">This section is to be removed before publication as an RFC, following
+RFC 7942.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-B-2.1">
+          <p id="appendix-B-2.1.1">Reference implementations (JavaScript generator and verifier; Python
+verifier) of this draft exist alongside the test vectors. Both were
+written by the same author, using disjoint cryptographic and CBOR
+libraries.<a href="#appendix-B-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-2.2">
+          <p id="appendix-B-2.2.1">FractalAI has operated, since December 2026, a production service that
+issues payment receipts signed with ML-DSA-65, SLH-DSA-SHA2-128f and
+Ed25519 over the same canonical bytes. That deployment predates this
+draft and does NOT yet use the format defined here: it uses a JSON
+canonical form, SLH-DSA-SHA2-128f with a non-empty FIPS 205 context
+string, and no COSE envelope. Migration to this profile is planned.
+The cryptographic implementations used are open-source libraries, not
+CMVP-validated modules.<a href="#appendix-B-2.2.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+</section>
+</div>
+<div id="open-issues">
+<section id="appendix-C">
+      <h2 id="name-open-issues">
+<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-open-issues" class="section-name selfRef">Open Issues</a>
+      </h2>
+<ul class="normal">
+<li class="normal" id="appendix-C-1.1">
+          <p id="appendix-C-1.1.1">Integer claim keys instead of text keys (smaller, less readable).<a href="#appendix-C-1.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.2">
+          <p id="appendix-C-1.2.1">Whether SLH-DSA-SHA2-128s (registered path, smaller, slower to sign) or
+the "f" variant (faster signing, larger, not yet registered for COSE)
+should be in the default suite.<a href="#appendix-C-1.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.3">
+          <p id="appendix-C-1.3.1">Whether the claim set should be aligned with, or replaced by, one of the
+existing agent record drafts, keeping only the multi-foundation signature
+layer and the commerce bindings.<a href="#appendix-C-1.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.4">
+          <p id="appendix-C-1.4.1">Whether binding identifiers should be URIs.<a href="#appendix-C-1.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.5">
+          <p id="appendix-C-1.5.1">Signed stream heads: dedicated structure versus a receipt with a reserved
+action type.<a href="#appendix-C-1.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-1.6">
+          <p id="appendix-C-1.6.1">Intended status (Standards Track versus Informational or Experimental).<a href="#appendix-C-1.6.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+</section>
+</div>
+<div id="acknowledgments">
+<section id="appendix-D">
+      <h2 id="name-acknowledgments">
+<a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+      </h2>
+<p id="appendix-D-1">This draft builds on the SCITT architecture and on the PQ agentic
+delegation work of Raghuvar Karthik Durga, whose test vectors were
+contributed by the author.<a href="#appendix-D-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-E">
+      <h2 id="name-authors-address">
+<a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">John Edward Romo Sanchez</span></div>
+<div dir="auto" class="left"><span class="org">FractalAI</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:helloinvestor@fractalai.net.co" class="email">helloinvestor@fractalai.net.co</a>
+</div>
+</address>
+</section>
+</div>
+<script>const toc = document.getElementById("toc");
+toc.querySelector("h2").addEventListener("click", e => {
+  toc.classList.toggle("active");
+});
+toc.querySelector("nav").addEventListener("click", e => {
+  toc.classList.remove("active");
+});
+</script>
+</body>
+</html>
