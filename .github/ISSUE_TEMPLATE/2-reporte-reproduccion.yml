@@ -1,0 +1,52 @@
+name: "Reproduction report / Reporte de reproducción"
+description: "You re-ran a published result (vectors, verifiers, scanner output). Matches and mismatches both count. / Re-ejecutó un resultado publicado. Cuenta coincida o no."
+title: "[reproduction] E<n> on <platform>: <matches | DOES NOT match>"
+labels: ["reproduction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For **E8 (fractal-learner)** please use the form in that repository: [Re-execution report](https://github.com/johnInarti/fractal-learner/issues/new/choose). This form is for everything else (E1–E3 vectors and verifiers, scanner outputs).
+        Para **E8** use el formulario de `fractal-learner`. Este es para todo lo demás.
+  - type: dropdown
+    id: experimento
+    attributes:
+      label: "Experiment / Experimento"
+      options: ["E1 scanner (golden outputs / self-scan)", "E2 delegation vectors", "E3 x402 manifest vectors", "E4 triple-signature receipt", "Other / Otro"]
+    validations: { required: true }
+  - type: dropdown
+    id: resultado
+    attributes:
+      label: "Did it match? / ¿Coincidió?"
+      options: ["Yes, byte for byte / Sí, byte a byte", "No / No", "Partly (explain) / En parte (explique)"]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: "Repository and full commit SHA you used / Repositorio y SHA completo"
+    validations: { required: true }
+  - type: input
+    id: plataforma
+    attributes:
+      label: "OS, CPU, runtime versions / SO, CPU, versiones"
+      placeholder: "Ubuntu 24.04 x86_64 · Node 22.12 · Python 3.12 · rustc 1.83"
+    validations: { required: true }
+  - type: textarea
+    id: comando
+    attributes:
+      label: "Exact commands / Comandos exactos"
+      render: sh
+    validations: { required: true }
+  - type: textarea
+    id: salida
+    attributes:
+      label: "Output and hashes / Salida y hashes"
+      description: "`sha256sum` (or `shasum -a 256`) of every output file you compared. / de cada archivo comparado."
+      render: text
+    validations: { required: true }
+  - type: dropdown
+    id: credito
+    attributes:
+      label: "Public credit? / ¿Crédito público?"
+      options: ["Yes, with my GitHub handle / Sí, con mi usuario", "Yes, with another name (in the output box) / Sí, con otro nombre", "No, anonymous / No, anónimo"]
+    validations: { required: true }

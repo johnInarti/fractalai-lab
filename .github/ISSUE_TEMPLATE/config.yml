@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Private security report / Reporte privado de seguridad"
+    url: https://github.com/johnInarti/fractalai-lab/security/advisories/new
+    about: "A verifier accepts what it must reject, or the scanner can run code or leak data: report privately. / Si un verificador acepta lo que debe rechazar o el escáner puede ejecutar código o filtrar datos: repórtelo en privado."
+  - name: "E8 re-execution report (fractal-learner) / Reporte de re-ejecución E8"
+    url: https://github.com/johnInarti/fractal-learner/issues/new/choose
+    about: "Ran the fractal-learner command? Report it there, whether it matched or not. / ¿Corrió fractal-learner? Repórtelo allá, coincida o no."
+  - name: "Questions / Preguntas"
+    url: https://github.com/johnInarti/fractalai-lab/discussions
+    about: "Ask anything, in English or Spanish. / Pregunte lo que quiera, en inglés o español."

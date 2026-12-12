@@ -1,0 +1,50 @@
+name: "Experiment proposal / Propuesta de experimento"
+description: "Propose a new experiment (E10, E11…) with a claim anyone can verify. / Proponga un experimento nuevo con una afirmación verificable."
+title: "[experiment] <claim in one line>"
+labels: ["experiment-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A good experiment is a **claim that could be false**, with a way for a stranger to check it without asking us. Example: "ML-DSA-65 signatures from library X verify byte-for-byte under library Y for all FIPS 204 KAT vectors."
+        Un buen experimento es una **afirmación que podría ser falsa**, verificable por un desconocido sin pedirnos nada.
+  - type: textarea
+    id: afirmacion
+    attributes:
+      label: "The claim / La afirmación"
+    validations: { required: true }
+  - type: textarea
+    id: verificar
+    attributes:
+      label: "How anyone verifies it / Cómo la verifica cualquiera"
+      description: "Commands, inputs, expected hashes. / Comandos, entradas, hashes esperados."
+    validations: { required: true }
+  - type: textarea
+    id: refutar
+    attributes:
+      label: "What would prove it wrong / Qué la refutaría"
+    validations: { required: true }
+  - type: textarea
+    id: artefacto
+    attributes:
+      label: "Artifact (repo, vectors, binary) and license / Artefacto y licencia"
+    validations: { required: true }
+  - type: textarea
+    id: ataque
+    attributes:
+      label: "How it should be attacked (red-team plan) / Cómo atacarla"
+      description: "Which sabotages should the tests catch? Which independent implementation could cross-check it? / ¿Qué sabotajes deben detectar las pruebas? ¿Qué implementación independiente la contrasta?"
+  - type: textarea
+    id: estado-del-arte
+    attributes:
+      label: "Prior art / Estado del arte"
+      description: "Who did this before? We cite prior work instead of claiming novelty. / ¿Quién lo hizo antes? Citamos el trabajo previo."
+  - type: checkboxes
+    id: reglas
+    attributes:
+      label: "Rules / Reglas"
+      options:
+        - label: "No tokens, prices or investment content. / Sin tokens, precios ni inversión."
+          required: true
+        - label: "I agree to the Code of Conduct. / Acepto el Código de Conducta."
+          required: true

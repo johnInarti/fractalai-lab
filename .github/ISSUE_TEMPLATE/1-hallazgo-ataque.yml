@@ -1,0 +1,70 @@
+name: "Red-team finding / Hallazgo de ataque"
+description: "You attacked or reviewed an experiment and found something (or confirmed it holds). / Atacó o revisó un experimento y encontró algo (o confirmó que aguanta)."
+title: "[red-team] E<n>: <one-line finding>"
+labels: ["red-team"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Not for sensitive findings.** If a verifier accepts something it must reject, or the scanner can execute code, exfiltrate data or hang a runner, use **Security → Report a vulnerability** instead ([SECURITY.md](https://github.com/johnInarti/fractalai-lab/blob/main/SECURITY.md)).
+        **No para hallazgos sensibles.** En esos casos use **Security → Report a vulnerability**.
+        Only public artifacts and local copies. Never production services. / Solo artefactos públicos y copias locales; nunca servicios en producción.
+  - type: dropdown
+    id: experimento
+    attributes:
+      label: "Experiment / Experimento"
+      options: ["E1 scanner", "E2 delegation vectors", "E3 x402 manifest vectors", "E4 triple-signature receipts", "E5 ML-DSA-87", "E6 CycloneDX 1.7", "E7 key anchoring", "E8 deterministic training", "E9 transparency registry", "Other / Otro"]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: "Version, tag or full commit SHA / Versión, etiqueta o SHA completo"
+      placeholder: "v1.6.0 / 44473d0…"
+    validations: { required: true }
+  - type: dropdown
+    id: severidad
+    attributes:
+      label: "Proposed severity / Severidad propuesta"
+      options: ["critical / crítica", "high / alta", "medium / media", "low / baja", "none: it held / ninguna: aguantó"]
+    validations: { required: true }
+  - type: textarea
+    id: entrada
+    attributes:
+      label: "Input and exact steps / Entrada y pasos exactos"
+      description: "Something another person can run. Minimal files inline or as a gist. / Algo que otra persona pueda correr."
+    validations: { required: true }
+  - type: textarea
+    id: esperado
+    attributes:
+      label: "Expected / Esperado"
+    validations: { required: true }
+  - type: textarea
+    id: obtenido
+    attributes:
+      label: "Got / Obtenido"
+      render: text
+    validations: { required: true }
+  - type: textarea
+    id: sabotaje
+    attributes:
+      label: "Sabotage tried (optional) / Sabotajes probados (opcional)"
+      description: "One-line changes you made to the code and whether the test suite caught them. / Cambios de una línea y si la suite los detectó."
+  - type: dropdown
+    id: credito
+    attributes:
+      label: "Public credit? / ¿Crédito público?"
+      options: ["Yes, with my GitHub handle / Sí, con mi usuario", "Yes, with this name (write it below) / Sí, con este nombre (abajo)", "No, anonymous / No, anónimo"]
+    validations: { required: true }
+  - type: input
+    id: nombre
+    attributes:
+      label: "Name for credit (optional) / Nombre para el crédito (opcional)"
+  - type: checkboxes
+    id: reglas
+    attributes:
+      label: "Rules / Reglas"
+      options:
+        - label: "I only tested public artifacts or local copies. / Solo probé artefactos públicos o copias locales."
+          required: true
+        - label: "I agree to the Code of Conduct. / Acepto el Código de Conducta."
+          required: true
