@@ -1,0 +1,4 @@
+3ca5bb484e04c11e699b17ab1fe06c110c844ebc207824180f6682822ed609d5  inputs-aer1/metadata-hash-non-ascii-tool.json
+77d2e2fb09f18f38728f8a53643e0ff4e65da5ffe79f60bf296c8145287bb08f  inputs-aer1/optional-members-18.json
+45c6af65806ad125d9ac33da9e13c737d89e1f2efde5c662cd7baa2db3ab51f8  inputs-aer1/real-04.json
+c28e45d6d5ee4e532a1f2191e72fe2bccb70fe9d3ee746f54958f2e3e363dd6f  inputs-aer1/receipt-03-live.json
