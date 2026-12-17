@@ -4,7 +4,7 @@ Cada fila dice qué existe, en qué estado está y cómo comprobarlo uno mismo. 
 
 **Estados:** Publicado · En producción · En pruebas de ataque · Diseñado.
 
-Actualizado: 12 de diciembre de 2026.
+Actualizado: 17 de diciembre de 2026.
 
 | # | Experimento | Estado | Artefacto público | Cómo verificarlo |
 |---|---|---|---|---|
@@ -17,6 +17,7 @@ Actualizado: 12 de diciembre de 2026.
 | E7 | Anclaje público de las llaves de firma | **Diseñado** | — | — |
 | E8 | Entrenamiento determinista: re-ejecutar y obtener el mismo hash | **Publicado**; reproducciones independientes de terceros: **0** | [fractal-learner](https://github.com/johnInarti/fractal-learner) | Re-ejecutarlo y comparar el hash de la trayectoria. |
 | E9 | Registro público de transparencia post-cuántica (A, B y C del README) | **Diseñado** | — | — |
+| E10 | Rotación fractal de Walsh–Hadamard para cuantizar un LLM (Qwen 0,8B), con pre-registro y control de sabotaje | **Medido** 17-dic-2026: ayuda en INT3 y ternario; **no** baja de 4 bits (1 de 3 reglas). Validaciones independientes: **0** | [E10-hadamard-fractal](E10-hadamard-fractal/) | Tres comandos `uv run`; coincidencia = ±0,02 nats y mismos veredictos. Reto abierto: 3 bits ≤ NF4 + 0,03. |
 
 ## Crédito externo / External credit
 

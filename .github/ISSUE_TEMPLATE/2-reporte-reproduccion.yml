@@ -12,7 +12,7 @@ body:
     id: experimento
     attributes:
       label: "Experiment / Experimento"
-      options: ["E1 scanner (golden outputs / self-scan)", "E2 delegation vectors", "E3 x402 manifest vectors", "E4 triple-signature receipt", "Other / Otro"]
+      options: ["E1 scanner (golden outputs / self-scan)", "E2 delegation vectors", "E3 x402 manifest vectors", "E4 triple-signature receipt", "E10 fractal Hadamard rotation (results.json)", "Other / Otro"]
     validations: { required: true }
   - type: dropdown
     id: resultado
