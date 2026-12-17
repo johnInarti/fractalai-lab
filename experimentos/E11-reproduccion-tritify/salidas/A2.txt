@@ -1,0 +1,26 @@
+   Compiling kt-cuda v0.1.0 (/out/tritify/crates/02-runtime/kt-cuda)
+   Compiling kt-gpu v0.1.0 (/out/tritify/crates/02-runtime/kt-gpu)
+   Compiling kt-runtime v0.1.0 (/out/tritify/crates/02-runtime/kt-runtime)
+    Finished `release` profile [optimized] target(s) in 3.15s
+     Running `/trabajo/target/release/examples/runtime_probe`
+kt-runtime probe
+  host        : aarch64 / linux · 6 cores
+  cpu variants: ["portable", "neon"]
+  gpu         : none
+  cuda        : none (built without the cuda feature)
+  auto        : portable
+  gate        : portable   781285bb99bcd9cb5233f708466676db41e717b6971ce70508b57ed291478352  identical
+  gate        : portable   781285bb99bcd9cb5233f708466676db41e717b6971ce70508b57ed291478352  identical
+  gate        : neon       781285bb99bcd9cb5233f708466676db41e717b6971ce70508b57ed291478352  identical
+  bound       : portable   k = 1342192  identical
+  bound       : neon       k = 1342192  identical
+  fallbacks   : 0 (calls a digit backend handed to portable)
+  speed       : portable   1 thread      7625 µs/call    4400 MMAC/s
+  speed       : neon       1 thread     13214 µs/call    2539 MMAC/s
+  speed       : portable   all cores     1823 µs/call   18406 MMAC/s
+  speed       : neon       all cores     3690 µs/call    9093 MMAC/s
+  verdict     : every backend byte-identical
+
+real	0m3.514s
+user	0m8.811s
+sys	0m0.874s

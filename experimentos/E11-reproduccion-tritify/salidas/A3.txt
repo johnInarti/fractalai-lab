@@ -1,0 +1,87 @@
+   Compiling serde_core v1.0.229
+   Compiling syn v2.0.119
+   Compiling memchr v2.8.3
+   Compiling crossbeam-utils v0.8.23
+   Compiling getrandom v0.3.4
+   Compiling ident_case v1.0.1
+   Compiling zerocopy v0.8.63
+   Compiling crossbeam-epoch v0.9.21
+   Compiling serde v1.0.229
+   Compiling strsim v0.11.1
+   Compiling fnv v1.0.7
+   Compiling serde_derive v1.0.229
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling zmij v1.0.23
+   Compiling aho-corasick v1.1.5
+   Compiling serde_json v1.0.154
+   Compiling regex-syntax v0.8.11
+   Compiling bitflags v2.13.2
+   Compiling gpu-alloc-types v0.3.1
+   Compiling darling_core v0.20.11
+   Compiling gpu-descriptor-types v0.2.0
+   Compiling spirv v0.3.0+sdk-1.3.268.0
+   Compiling strum_macros v0.26.4
+   Compiling gpu-descriptor v0.3.2
+   Compiling gpu-alloc v0.6.2
+   Compiling darling_macro v0.20.11
+   Compiling darling v0.20.11
+   Compiling wgpu-types v24.0.0
+   Compiling either v1.19.0
+   Compiling itoa v1.0.18
+   Compiling derive_builder_core v0.20.2
+   Compiling strum v0.26.3
+   Compiling naga v24.0.0
+   Compiling ppv-lite86 v0.2.21
+   Compiling regex-automata v0.4.18
+   Compiling rand_core v0.9.5
+   Compiling ahash v0.8.12
+   Compiling minimal-lexical v0.2.1
+   Compiling paste v1.0.15
+   Compiling esaxx-rs v0.1.10
+   Compiling nom v7.1.3
+   Compiling rand_chacha v0.9.0
+   Compiling rayon v1.12.0
+   Compiling derive_builder_macro v0.20.2
+   Compiling itertools v0.14.0
+   Compiling monostate-impl v0.1.18
+   Compiling castaway v0.2.4
+   Compiling ryu v1.0.23
+   Compiling pastey v0.2.3
+   Compiling unicode-segmentation v1.13.3
+   Compiling macro_rules_attribute-proc_macro v0.2.3
+   Compiling base64 v0.13.1
+   Compiling macro_rules_attribute v0.2.3
+   Compiling rayon-cond v0.4.0
+   Compiling compact_str v0.9.1
+   Compiling monostate v0.1.18
+   Compiling spm_precompiled v0.1.4
+   Compiling derive_builder v0.20.2
+   Compiling regex v1.13.1
+   Compiling fancy-regex v0.14.0
+   Compiling rand v0.9.5
+   Compiling wgpu-hal v24.0.4
+   Compiling dary_heap v0.3.9
+   Compiling unicode-normalization-alignments v0.1.12
+   Compiling unicode_categories v0.1.1
+   Compiling kt-model-vision v0.1.0 (/out/tritify/crates/03-models/kt-model-vision)
+   Compiling tokenizers v0.22.2
+   Compiling kt-model-decoder v0.1.0 (/out/tritify/crates/03-models/kt-model-decoder)
+   Compiling kt-model-moe v0.1.0 (/out/tritify/crates/03-models/kt-model-moe)
+   Compiling wgpu-core v24.0.5
+   Compiling kt-convert v0.1.0 (/out/tritify/crates/04-ingest/kt-convert)
+   Compiling wgpu v24.0.5
+   Compiling kt-gpu v0.1.0 (/out/tritify/crates/02-runtime/kt-gpu)
+   Compiling kt-runtime v0.1.0 (/out/tritify/crates/02-runtime/kt-runtime)
+    Finished `release` profile [optimized] target(s) in 1m 40s
+     Running `/trabajo/target/release/examples/verify_repro --synthetic`
+verify_repro · synthetic seed 7 · checkpoint 7aa4cebe6a34322f… · prompt 12 tokens (ids 96e1884a3de3c280…) · 32 greedy tokens · aarch64 linux
+  portable         43 positions · 32 tokens · logits_hash 8109ebad0a2883838a9d133351ce421f676e8d66dbcaffc5cde000272b748d03 · 2 ms · bit-identical
+  portable         43 positions · 32 tokens · logits_hash 8109ebad0a2883838a9d133351ce421f676e8d66dbcaffc5cde000272b748d03 · 2 ms · bit-identical
+  neon             43 positions · 32 tokens · logits_hash 8109ebad0a2883838a9d133351ce421f676e8d66dbcaffc5cde000272b748d03 · 2 ms · bit-identical
+  portable         43 positions · 32 tokens · logits_hash 8109ebad0a2883838a9d133351ce421f676e8d66dbcaffc5cde000272b748d03 · 1 ms · bit-identical
+VERDICT: all 4 backends bit-identical at every position
+
+real	1m38.756s
+user	8m58.088s
+sys	0m22.933s

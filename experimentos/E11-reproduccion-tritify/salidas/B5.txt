@@ -1,0 +1,22 @@
+   Compiling kt-convert v0.1.0 (/out/tritify/crates/04-ingest/kt-convert)
+    Finished `release` profile [optimized] target(s) in 0.67s
+     Running `/trabajo/target/release/examples/verify_lm_e2e /out/qwen 512`
+building exact-integer decoder from /out/qwen …
+integer forward (seq=512) — single-threaded …
+integer forward (seq=512) — multithread (auto) …
+float reference …
+tritify — LM end-to-end check
+  model       : /out/qwen
+  seq / vocab : 512 / 151936
+  cores       : 6
+  build       : 5095 ms
+  forward_int : single-thread 72535.8 ms   multithread 37942.1 ms   → 1.91x
+  bit-identical (serial == multithread): true
+  argmax      : 509/512 == float  (0.9941)
+  max_abs_err : 2.080e-1
+  repro hash  : 6c139feb57ed595215cf1b1ef72f760d89789a5041efd946de0f550d6f891d4b
+  → threads change speed, never a single output bit. Re-run anywhere: same hash.
+
+real	8m13.996s
+user	12m35.541s
+sys	0m15.610s

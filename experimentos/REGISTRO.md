@@ -18,6 +18,7 @@ Actualizado: 17 de diciembre de 2026.
 | E8 | Entrenamiento determinista: re-ejecutar y obtener el mismo hash | **Publicado**; reproducciones independientes de terceros: **0** | [fractal-learner](https://github.com/johnInarti/fractal-learner) | Re-ejecutarlo y comparar el hash de la trayectoria. |
 | E9 | Registro público de transparencia post-cuántica (A, B y C del README) | **Diseñado** | — | — |
 | E10 | Rotación fractal de Walsh–Hadamard para cuantizar un LLM (Qwen 0,8B), con pre-registro y control de sabotaje | **Medido** 17-dic-2026: ayuda en INT3 y ternario; **no** baja de 4 bits (1 de 3 reglas). Validaciones independientes: **0** | [E10-hadamard-fractal](E10-hadamard-fractal/) | Tres comandos `uv run`; coincidencia = ±0,02 nats y mismos veredictos. Reto abierto: 3 bits ≤ NF4 + 0,03. |
+| E11 | Reproducción independiente de tritify (Pelloran): inferencia entera exacta, huellas de su REPRODUCE.md | **COINCIDE 8/8** (17-dic-2026), Linux aarch64, solo CPU; recibo con firma triple | [E11-reproduccion-tritify](E11-reproduccion-tritify/) | `npm i && npm run verificar` → 3/3. Cualquiera puede repetir la reproducción con `salidas/correr.sh`. |
 
 ## Crédito externo / External credit
 

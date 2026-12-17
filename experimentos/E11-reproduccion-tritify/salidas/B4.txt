@@ -1,0 +1,47 @@
+   Compiling libc v0.2.191
+   Compiling bit-vec v0.8.0
+   Compiling smallvec v1.16.4
+   Compiling once_cell v1.21.4
+   Compiling unicode-normalization-alignments v0.1.12
+   Compiling bit-set v0.8.0
+   Compiling fancy-regex v0.14.0
+   Compiling cpufeatures v0.2.17
+   Compiling getrandom v0.3.4
+   Compiling sha2 v0.10.9
+   Compiling rand_core v0.9.5
+   Compiling ahash v0.8.12
+   Compiling kt-core v0.1.0 (/out/tritify/crates/01-engine/kt-core)
+   Compiling rand_chacha v0.9.0
+   Compiling rand v0.9.5
+   Compiling tokenizers v0.22.2
+   Compiling kt-model-moe v0.1.0 (/out/tritify/crates/03-models/kt-model-moe)
+   Compiling kt-model-vision v0.1.0 (/out/tritify/crates/03-models/kt-model-vision)
+   Compiling kt-model-decoder v0.1.0 (/out/tritify/crates/03-models/kt-model-decoder)
+   Compiling kt-convert v0.1.0 (/out/tritify/crates/04-ingest/kt-convert)
+    Finished `release` profile [optimized] target(s) in 32.04s
+     Running `/trabajo/target/release/tritify-convert /out/qwen`
+tritify-convert
+  model dir  : /out/qwen
+  tensors    : 290
+  family     : decoder-only (Llama/Qwen/Mistral)
+  plan       : decoder (decoder-only (Llama/Qwen/Mistral)): 24 attention, 1 embedding, 1 linear, 24 mlp, 49 rmsnorm, 24 rope
+  task       : causal-lm
+  verify     : argmax_agreement=1.0000  max_abs_err=1.285e-1  deterministic=true
+  detail     : 8/8 argmax positions == float
+  repro hash : 69b33985232a40d733cce739e78e61834c68726785d0edefde8a7520f1d8e334
+  fidelity   : 1.0000  (32/32 argmax positions == float; binding threshold 0.99)
+  ── KPI (transformed model) ──────────────────────────
+    params        : 494032768
+    original      : 942.32 MiB (BF16)
+    transformed   : ~1.15 GiB packed (b=12, 20 bit/weight) · 1.84 GiB as i32
+    peak RAM      : 5.80 GiB
+    convert+verify: 38548 ms
+    fidelity      : argmax_agreement=1.0000  max_abs_err=1.285e-1
+    determinism   : true
+    no retraining : 0 fine-tuning / 0 calibration / 0 QAT  ·  no CUDA/GPU required
+  KPI page   : tritify_kpi.html  (self-contained HTML — open it in a browser)
+  → re-run on any machine: the hash is identical. No float. No trick.
+
+real	1m10.536s
+user	3m15.180s
+sys	0m13.180s

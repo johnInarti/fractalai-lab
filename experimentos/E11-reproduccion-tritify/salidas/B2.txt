@@ -1,0 +1,13 @@
+    Finished `release` profile [optimized] target(s) in 0.40s
+     Running `/trabajo/target/release/examples/verify_repro /out/qwen --check crates/04-ingest/kt-convert/references/qwen2.5-0.5b-instruct.repro.json`
+verify_repro · /out/qwen · checkpoint 8945822b75e05297… · prompt 31 tokens (ids c9d954a806c4e347…) · 32 greedy tokens · aarch64 linux
+  reference crates/04-ingest/kt-convert/references/qwen2.5-0.5b-instruct.repro.json: Qwen2.5-0.5B-Instruct 7ae557604adf67be50417f59c2c2f167def9a775 · written on aarch64 macos · 38 positions
+  portable         38 positions · 7 tokens · logits_hash d0f296c46277f1d078562135fe80847feb8497e33cc05be13fee1466d73e5c65 · 4897 ms · bit-identical, and equal to the reference
+  portable         38 positions · 7 tokens · logits_hash d0f296c46277f1d078562135fe80847feb8497e33cc05be13fee1466d73e5c65 · 4190 ms · bit-identical, and equal to the reference
+  neon             38 positions · 7 tokens · logits_hash d0f296c46277f1d078562135fe80847feb8497e33cc05be13fee1466d73e5c65 · 7407 ms · bit-identical, and equal to the reference
+  portable         38 positions · 7 tokens · logits_hash d0f296c46277f1d078562135fe80847feb8497e33cc05be13fee1466d73e5c65 · 4309 ms · bit-identical, and equal to the reference
+VERDICT: all 4 backends bit-identical at every position, and equal to the reference
+
+real	0m35.782s
+user	0m48.867s
+sys	0m14.931s
