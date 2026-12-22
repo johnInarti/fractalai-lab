@@ -1,0 +1,70 @@
+{
+  "payload": {
+    "type": "fractalai.e13.advisory-state-receipt.v1",
+    "experiment": "E13 - alerta de algoritmo bajo revision",
+    "announcement": {
+      "utc": "2026-12-21T22:00:00Z",
+      "forum": "https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/CZmm6jeGy64",
+      "paper": "https://hexagonmath.org/pdf/2612.05516v1",
+      "paper_pdf_sha256": "4ae38b4a803ad335e2f7d753da94dae0bc70016abf5356bb7f50f14f68de52e9",
+      "paper_status": "primarily AI-generated, not checked by any human (per the paper page); quantum claim conditional on GRH"
+    },
+    "scanner": {
+      "name": "pqc-readiness-action",
+      "version": "1.8.0",
+      "base_commit": "8e7a267768ffe701dce7346f84f7bdd618b1fad4",
+      "commit": "8bafa22fbde552b361642dd9ec440be3cb57c8e3",
+      "scan_mjs_sha256": "1750acbe4bc8d744f8345558af8da14015a66ee5e5b9913e776eed0caea2a307"
+    },
+    "advisories": [
+      {
+        "id": "sqisign",
+        "status": "en-revision",
+        "advisory_sha256": "c76549e9c8ff478714a2dce9f0186aafd77576b9aff3faca2b26eb8285d6fc6a"
+      },
+      {
+        "id": "prism",
+        "status": "en-revision",
+        "advisory_sha256": "162e46777b6c0e376ef5ecb03f9996157a641a98dae8cc1698ab8abff94cf92e"
+      },
+      {
+        "id": "mike",
+        "status": "en-revision",
+        "advisory_sha256": "46919eaf4be1894e8f7122e35bb81b719e12b3390ac8afba44e90725c5429a12"
+      },
+      {
+        "id": "scallop",
+        "status": "en-revision",
+        "advisory_sha256": "90adaa04a3e3e15ba232fa7bcf3d85fa7894f46816f7ac949fc345933c24ad9f"
+      }
+    ],
+    "cbom": {
+      "subject": "fractal-ai@904d30c24727c8184e7ae5e052f90ae05d5b6453 (git archive)",
+      "file_sha256": "12c14554dbffa2d02dcffa9e7192ba244bf4f296d986dd00b7f32152ded902da",
+      "findings": 856,
+      "under_review": [
+        {
+          "ref": "crypto/under-review/fn-dsa",
+          "code": 4
+        },
+        {
+          "ref": "crypto/under-review/sqisign",
+          "code": 0
+        }
+      ]
+    },
+    "preregistration_sha256": "5e73aae34049a11dff6b6635c60678674fc396d188f4e1607e49fb8a1f8ef819",
+    "signed_at_utc": "2026-12-22T15:27:37.547Z",
+    "signed_at_utc_basis": "self-declared by the signer; no third-party timestamp (RFC 3161, OpenTimestamps or chain anchor); does not prove when anything was known",
+    "signature_context": "fractalai.e13.advisory-state-receipt.v1",
+    "key": {
+      "alg": "ML-DSA-65 (FIPS 204)",
+      "purpose": "TEST issuer key for experiment E13 only; not a production or treasury key; verify only against a fingerprint obtained from a channel independent of this receipt",
+      "public_key_sha256": "73f6a7618f6388fe375058fa974d443731292c4f0c882e6a098a907bf14a7a2f"
+    }
+  },
+  "canonical": "{\"advisories\":[{\"advisory_sha256\":\"c76549e9c8ff478714a2dce9f0186aafd77576b9aff3faca2b26eb8285d6fc6a\",\"id\":\"sqisign\",\"status\":\"en-revision\"},{\"advisory_sha256\":\"162e46777b6c0e376ef5ecb03f9996157a641a98dae8cc1698ab8abff94cf92e\",\"id\":\"prism\",\"status\":\"en-revision\"},{\"advisory_sha256\":\"46919eaf4be1894e8f7122e35bb81b719e12b3390ac8afba44e90725c5429a12\",\"id\":\"mike\",\"status\":\"en-revision\"},{\"advisory_sha256\":\"90adaa04a3e3e15ba232fa7bcf3d85fa7894f46816f7ac949fc345933c24ad9f\",\"id\":\"scallop\",\"status\":\"en-revision\"}],\"announcement\":{\"forum\":\"https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/CZmm6jeGy64\",\"paper\":\"https://hexagonmath.org/pdf/2612.05516v1\",\"paper_pdf_sha256\":\"4ae38b4a803ad335e2f7d753da94dae0bc70016abf5356bb7f50f14f68de52e9\",\"paper_status\":\"primarily AI-generated, not checked by any human (per the paper page); quantum claim conditional on GRH\",\"utc\":\"2026-12-21T22:00:00Z\"},\"cbom\":{\"file_sha256\":\"12c14554dbffa2d02dcffa9e7192ba244bf4f296d986dd00b7f32152ded902da\",\"findings\":856,\"subject\":\"fractal-ai@904d30c24727c8184e7ae5e052f90ae05d5b6453 (git archive)\",\"under_review\":[{\"code\":4,\"ref\":\"crypto/under-review/fn-dsa\"},{\"code\":0,\"ref\":\"crypto/under-review/sqisign\"}]},\"experiment\":\"E13 - alerta de algoritmo bajo revision\",\"key\":{\"alg\":\"ML-DSA-65 (FIPS 204)\",\"public_key_sha256\":\"73f6a7618f6388fe375058fa974d443731292c4f0c882e6a098a907bf14a7a2f\",\"purpose\":\"TEST issuer key for experiment E13 only; not a production or treasury key; verify only against a fingerprint obtained from a channel independent of this receipt\"},\"preregistration_sha256\":\"5e73aae34049a11dff6b6635c60678674fc396d188f4e1607e49fb8a1f8ef819\",\"scanner\":{\"base_commit\":\"8e7a267768ffe701dce7346f84f7bdd618b1fad4\",\"commit\":\"8bafa22fbde552b361642dd9ec440be3cb57c8e3\",\"name\":\"pqc-readiness-action\",\"scan_mjs_sha256\":\"1750acbe4bc8d744f8345558af8da14015a66ee5e5b9913e776eed0caea2a307\",\"version\":\"1.8.0\"},\"signature_context\":\"fractalai.e13.advisory-state-receipt.v1\",\"signed_at_utc\":\"2026-12-22T15:27:37.547Z\",\"signed_at_utc_basis\":\"self-declared by the signer; no third-party timestamp (RFC 3161, OpenTimestamps or chain anchor); does not prove when anything was known\",\"type\":\"fractalai.e13.advisory-state-receipt.v1\"}",
+  "canonical_sha256": "63cec5dda4dd29e76e11712399b08d64cccf8a28070b89e1b5ad1b52d38bbcde",
+  "signature": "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",
+  "public_key": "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"
+}

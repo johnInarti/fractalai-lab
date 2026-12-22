@@ -1,0 +1,24 @@
+sqisign	p01.c	const char *alg = OQS_SIG_alg_sqisign_lvl1;
+sqisign	p02.py	sig = oqs.Signature("SQIsign-lvl1")
+sqisign	p03.rs	use pqcrypto_sqisign::sqisign_lvl3;
+sqisign	p04.py	from pqcrypto.sign.sqisign_lvl5 import sign
+sqisign	p05.c	int rc = sqisign_keypair(pk, sk);
+sqisign	p06.c	crypto_sign_sqisign_lvl1(sm, &smlen, m, mlen, sk);
+sqisign	p07.toml	pqcrypto-sqisign = "0.1.0"
+sqisign	p08.ts	const alg = "SQIsign";
+sqisign	p09.ts	const v = new SQIsignHD(params);
+sqisign	p10.go	s, err := sqisign.NewSigner(sqisign.Level1)
+prism	p11.c	int rc = prism_sign(sig, msg, mlen, sk);
+prism	p12.c	PRISM_keygen(&pk, &sk);
+prism	p13.py	sig = PRISM.sign(msg)  # isogeny-based PRISM signature
+prism	p14.ts	const s = new PrismSignature(supersingularCurve);
+prism	p15.rs	let kp = prism_id::keygen(&isogeny_params);
+mike	p16.py	kem = RigorousMIKE_V(params)
+mike	p17.c	int rc = mike_kem_keypair(pk, sk);
+mike	p18.c	tensor_mike_encaps(ct, ss, pk);
+mike	p19.py	scheme = "⊗-MIKE"
+mike	p20.ts	const kem = new MIKE(isogenyParams); // supersingular KEM
+scallop	p21.c	SCALLOP_HD_group_action(E, ideal);
+scallop	p22.py	pk = pearl_scallop_keygen(seed)
+scallop	p23.ts	const ga = scallopGroupAction(curve);
+scallop	p24.py	E2 = scallop.action(E, ideal)  # SCALLOP isogeny group action

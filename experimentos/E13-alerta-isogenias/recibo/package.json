@@ -1,0 +1,17 @@
+{
+  "name": "e13-recibo-verificador",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Verificador sin conexion del recibo E13 (ML-DSA-65). Instalar con: npm ci --ignore-scripts",
+  "dependencies": {
+    "@noble/post-quantum": "0.6.1"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "verificar-firma": "node verificar-firma.mjs recibo.json"
+  },
+  "license": "CC-BY-4.0"
+}
