@@ -18,10 +18,9 @@ Actualizado: 22 de diciembre de 2026.
 | E8 | Entrenamiento determinista: re-ejecutar y obtener el mismo hash | **Publicado**; reproducciones independientes de terceros: **0** | [fractal-learner](https://github.com/johnInarti/fractal-learner) | Re-ejecutarlo y comparar el hash de la trayectoria. |
 | E9 | Registro público de transparencia post-cuántica (A, B y C del README) | **Diseñado** | — | — |
 | E10 | Rotación fractal de Walsh–Hadamard para cuantizar un LLM (Qwen 0,8B), con pre-registro y control de sabotaje | **Medido** 17-dic-2026: ayuda en INT3 y ternario; **no** baja de 4 bits (1 de 3 reglas). Validaciones independientes: **0** | [E10-hadamard-fractal](E10-hadamard-fractal/) | Tres comandos `uv run`; coincidencia = ±0,02 nats y mismos veredictos. Reto abierto: 3 bits ≤ NF4 + 0,03. |
-| E11 | Reproducción independiente de tritify (Pelloran): inferencia entera exacta, huellas de su REPRODUCE.md | **COINCIDE 8/8** (17-dic-2026), Linux aarch64, solo CPU; recibo con firma triple | [E11-reproduccion-tritify](E11-reproduccion-tritify/) | `npm i && npm run verificar` → 3/3. Cualquiera puede repetir la reproducción con `salidas/correr.sh`. |
 | E13 | Alerta de algoritmo bajo revisión: SQIsign, PRISM, MIKE y SCALLOP como `en-revision` en el escáner (artículo hexagonmath 2612.05516v1, sin revisión humana, condicionado a GRH), con pre-registro y recibo ML-DSA-65 firmado con clave de PRUEBA | **Publicado** en el escáner v1.8.0 (22-dic-2026): **CUMPLE 7/7**; ronda 1 de ataque NO-GO (corregida), ronda 2 GO | [E13-alerta-isogenias](E13-alerta-isogenias/) · [v1.8.0](https://github.com/johnInarti/pqc-readiness-action/releases/tag/v1.8.0) | Suite 200/200; correr el escáner sobre su repo. El recibo solo prueba coherencia interna (clave de prueba, hora autodeclarada); `npm run verificar-firma`. |
 
-E12 está pendiente y todavía no se publica; por eso la tabla salta de E11 a E13.
+Los números E11 y E12 están reservados; por eso la tabla salta de E10 a E13.
 
 ## Crédito externo / External credit
 
