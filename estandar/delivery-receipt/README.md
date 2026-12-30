@@ -2,6 +2,8 @@
 
 [Español](README.es.md)
 
+Want to issue receipts instead of verifying them? Start with [your first receipt](FIRST-RECEIPT.md).
+
 Checks whether a verifier of the x402 `delivery-receipt` extension reaches the verdicts the specification expects. It works with a verifier in any language, and it does not need our library.
 
 ```
@@ -27,6 +29,7 @@ Node 20 is built with an older OpenSSL that has no ML-DSA-65: the runner works t
 | `vectors/delivery-receipt.v2.frijolito.vectors.json` | 24 more runs for version 2, written by Frijolito (@slyaidevelop) and copied unchanged from [their repository](https://github.com/slyaidevelop/frijolito-skills/tree/main/x402/version-2-vectors) at `adba971`. Their license is in `vectors/LICENSE-frijolito.txt`. The file adds to the first one, and the runner joins them. |
 | `conformance.mjs` | The runner. |
 | `adapters/node-crypto.mjs` | A verifier on `node:crypto` only. It covers one directory epoch per run and does not chain epochs. |
+| `first-receipt.mjs` | Issues a version 1 receipt, with no dependencies. |
 | `generate-v2-vectors.mjs` | Rebuilds the version 2 vectors, byte for byte. Needs `@noble/curves` and `@noble/post-quantum`. |
 
 ## Connecting your verifier
