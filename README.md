@@ -51,7 +51,7 @@ No hay tokens, no hay venta de criptoactivos y no hay precios en este repositori
 | [`experimentos/`](experimentos/REGISTRO.md) | Registro de experimentos: estado, artefacto público y cómo verificarlo. |
 | [`pruebas-de-ataque/`](pruebas-de-ataque/README.md) | Método de red team y el índice de rondas con su veredicto. |
 | [`estandar/acr/`](estandar/acr/README.md) | Internet-Draft «recibos post-cuánticos verificables para el comercio entre agentes» con vectores de prueba y verificadores (JS y Python). |
-| [`estandar/delivery-receipt/`](estandar/delivery-receipt/README.es.md) | Kit de conformidad para verificadores de recibos de entrega x402, en cualquier lenguaje: 25 casos publicados y 36 de la versión 2, que es una propuesta. |
+| [`estandar/delivery-receipt/`](estandar/delivery-receipt/README.es.md) | Kit de conformidad para verificadores de recibos de entrega x402, en cualquier lenguaje: 25 casos publicados y 60 de la versión 2 (24 de Frijolito), que es una propuesta. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Cómo contribuir, cómo se da el crédito, firma DCO y qué no aceptamos (inglés y español). |
 | [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Código de conducta (Contributor Covenant 2.1). |
 | [`CONTRIBUTORS.md`](CONTRIBUTORS.md) | Quién contribuyó y con qué evidencia. |

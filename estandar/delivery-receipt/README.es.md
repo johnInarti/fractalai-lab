@@ -5,7 +5,7 @@
 Comprueba si un verificador de la extensión `delivery-receipt` de x402 llega a los veredictos que espera la especificación. Sirve para un verificador escrito en cualquier lenguaje y no necesita nuestra biblioteca.
 
 ```
-node conformance.mjs vectors/delivery-receipt.vectors.json vectors/delivery-receipt.v2.vectors.json -- <su comando>
+node conformance.mjs vectors/*.json -- <su comando>
 ```
 
 Para verlo funcionar con el verificador incluido (Node.js con OpenSSL 3.5 o posterior, sin dependencias):
@@ -24,6 +24,7 @@ Node 20 trae un OpenSSL anterior, sin ML-DSA-65: allí el ejecutor funciona, per
 |---|---|
 | `vectors/delivery-receipt.vectors.json` | Los 25 casos publicados en x402-foundation/x402#4298, sin cambios. Siete de sus ejemplos negativos son de @Tetsurohhori. |
 | `vectors/delivery-receipt.v2.vectors.json` | 36 casos para la versión 2 del contenido (`destination`). **Es una propuesta**: esa versión no forma parte de ninguna especificación aceptada. |
+| `vectors/delivery-receipt.v2.frijolito.vectors.json` | Otros 24 casos para la versión 2, escritos por Frijolito (@slyaidevelop) y copiados sin cambios de [su repositorio](https://github.com/slyaidevelop/frijolito-skills/tree/main/x402/version-2-vectors) en `adba971`. Su licencia está en `vectors/LICENSE-frijolito.txt`. El archivo se suma al primero, y el ejecutor los une. |
 | `conformance.mjs` | El ejecutor. |
 | `adapters/node-crypto.mjs` | Un verificador hecho solo con `node:crypto`. Cubre una época del directorio por caso y no encadena épocas. |
 | `generate-v2-vectors.mjs` | Reconstruye los casos de la versión 2, byte por byte. Necesita `@noble/curves` y `@noble/post-quantum`. |
@@ -48,7 +49,7 @@ Salida:
 
 `reason` es `null` cuando `valid` es verdadero. Los niveles posteriores al primero que no pasó se pueden omitir. Solo se comparan tres códigos: `KEY_DIRECTORY_DIGEST_MISMATCH`, `DELIVERY_UNCONFIRMED` y, en la versión 2, `PAYLOAD_VERSION`.
 
-Si solo implementa la versión 1, ejecute únicamente el primer archivo.
+Si solo implementa la versión 1, ejecute únicamente `vectors/delivery-receipt.vectors.json`.
 
 ## Qué no significa aprobar
 

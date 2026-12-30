@@ -4,8 +4,10 @@
 // The command is started once per run: the run on stdin, the verdict on stdout (see README.md).
 // Comparison rule: Appendix A.7 of the delivery-receipt spec. Exit code 0 only if every run conforms.
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
+import { basename, dirname, join } from "node:path";
 
 const argv = process.argv.slice(2);
 const cut = argv.indexOf("--");
@@ -55,9 +57,18 @@ function differences(want, got, defined) {
   return out;
 }
 
+// An overlay adds its members to a base file kept in the same directory, pinned by its SHA-256.
+function load(file) {
+  const doc = JSON.parse(readFileSync(file, "utf8"));
+  if (!doc.overlayOn) return doc;
+  const base = readFileSync(join(dirname(file), basename(doc.overlayOn.file)));
+  if (createHash("sha256").update(base).digest("hex") !== doc.overlayOn.sha256) throw new Error(`${file}: its base file is not the one it was made for`);
+  return { ...JSON.parse(base), ...doc };
+}
+
 const jobs = [];
 for (const file of files) {
-  const doc = JSON.parse(readFileSync(file, "utf8"));
+  const doc = load(file);
   if (!doc.expectedVerdicts?.length) throw new Error(`${file} has no expectedVerdicts`);
   const defined = [...DEFINED, ...(doc.definedCodes ?? [])];
   for (const want of doc.expectedVerdicts) {
