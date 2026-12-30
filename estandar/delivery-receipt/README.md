@@ -2,7 +2,7 @@
 
 [Español](README.es.md)
 
-Want to issue receipts instead of verifying them? Start with [your first receipt](FIRST-RECEIPT.md).
+Want to issue receipts instead of verifying them? Start with [your first receipt](FIRST-RECEIPT.md). To see one checked in your browser, open [the demo](https://johninarti.github.io/fractalai-lab/en.html).
 
 Checks whether a verifier of the x402 `delivery-receipt` extension reaches the verdicts the specification expects. It works with a verifier in any language, and it does not need our library.
 

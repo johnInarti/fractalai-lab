@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-¿Quiere emitir recibos en vez de verificarlos? Empiece por [su primer recibo](PRIMER-RECIBO.md).
+¿Quiere emitir recibos en vez de verificarlos? Empiece por [su primer recibo](PRIMER-RECIBO.md). Para ver uno comprobado en su navegador, abra [la demostración](https://johninarti.github.io/fractalai-lab/).
 
 Comprueba si un verificador de la extensión `delivery-receipt` de x402 llega a los veredictos que espera la especificación. Sirve para un verificador escrito en cualquier lenguaje y no necesita nuestra biblioteca.
 

@@ -1,0 +1,12 @@
+{
+  "name": "delivery-receipt-demo",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node construir.mjs", "test": "node prueba.mjs" },
+  "devDependencies": {
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
+    "@noble/post-quantum": "0.8.0",
+    "esbuild": "0.28.2"
+  }
+}
